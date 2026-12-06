@@ -882,13 +882,3 @@ button:not(:disabled):focus-visible > .glare-text::after { opacity: 0.6; animati
 .btn-secondary[style*="--brand-dark"]:hover { background: var(--pal-deep); color: #fff !important; }
 nav.main-nav a.nav-cta:hover { background: rgba(195, 217, 213, 0.16); color: #fff; }
 @media (prefers-reduced-motion: reduce) { .glare-text::after { display: none; } }
-
-/* Hero graph: starts half drawn, then very slowly climbs to the highest point */
-.graph-line { stroke-dasharray: 100; stroke-dashoffset: 50; animation: graph-grow 45s linear .8s forwards; }
-.gd { animation: graph-dot .6s ease-out both; }
-.gd2 { animation-delay: 5s; }
-.gd3 { animation-delay: 32s; }
-.gd4 { animation-delay: 45.8s; }
-@keyframes graph-grow { to { stroke-dashoffset: 0; } }
-@keyframes graph-dot { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .graph-line { animation: none; stroke-dashoffset: 0; } .gd { animation: none; } }
