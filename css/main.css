@@ -894,3 +894,18 @@ nav.main-nav a.nav-cta:hover { background: rgba(195, 217, 213, 0.16); color: #ff
 .hero-graphic g circle:nth-child(3) { animation: heroDotIn 0.8s ease 1.9s backwards; }
 .hero-graphic g circle:nth-child(4) { animation: heroDotIn 0.8s ease 11.5s backwards; }
 .hero-graphic g circle:nth-child(5) { animation: heroDotIn 0.8s ease 16.3s backwards; }
+
+/* Services cards: piled up in the middle of the grid until it scrolls into view, then they spread into their places (initServiceStack in js/main.js).
+   The JS measures how far each card is from the centre (--sx / --sy) and only adds .stack-pending when it can play the effect. */
+.services-grid.stack-pending .service-card {
+  transform: translate(calc(var(--sx, 0px) + var(--jx, 0px)), calc(var(--sy, 0px) + var(--jy, 0px))) rotate(var(--sr, 0deg)) scale(0.96);
+  box-shadow: 0 14px 30px -12px rgba(30, 45, 46, 0.4);
+  z-index: calc(10 - var(--i, 0));
+}
+.services-grid.stack-go .service-card {
+  transition: transform 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) var(--sd, 0s), box-shadow 1.4s ease var(--sd, 0s);
+}
+.services-grid .service-card:nth-child(1) { --sr: -4deg; --jx: -6px; --jy: 4px; --sd: 0s; }
+.services-grid .service-card:nth-child(2) { --sr: 3deg; --jx: 8px; --jy: -3px; --sd: 0.09s; }
+.services-grid .service-card:nth-child(3) { --sr: -2deg; --jx: -4px; --jy: -6px; --sd: 0.18s; }
+.services-grid .service-card:nth-child(4) { --sr: 5deg; --jx: 6px; --jy: 5px; --sd: 0.27s; }

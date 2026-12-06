@@ -339,8 +339,63 @@ function setButtonText(btn, text) {
   }
 }
 
+// Services cards: stacked in the middle of the grid until it scrolls into view, then they spread into their places
+function initServiceStack() {
+  var grid = document.querySelector('.services-grid');
+  if (!grid || !('IntersectionObserver' in window)) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var cards = Array.prototype.slice.call(grid.querySelectorAll('.service-card'));
+  if (cards.length < 2) return;
+  // Already on screen at load (or the browser restored a mid-page scroll): nothing to reveal
+  if (grid.getBoundingClientRect().top < window.innerHeight * 0.85) return;
+
+  // How far each card sits from the middle of the grid, measured with the cards in their natural places
+  function measure() {
+    var wasPending = grid.classList.contains('stack-pending');
+    grid.classList.remove('stack-pending');
+    var g = grid.getBoundingClientRect();
+    var cx = g.left + g.width / 2;
+    var cy = g.top + g.height / 2;
+    cards.forEach(function (card, i) {
+      var r = card.getBoundingClientRect();
+      card.style.setProperty('--sx', Math.round(cx - (r.left + r.width / 2)) + 'px');
+      card.style.setProperty('--sy', Math.round(cy - (r.top + r.height / 2)) + 'px');
+      card.style.setProperty('--i', i);
+    });
+    if (wasPending) grid.classList.add('stack-pending');
+  }
+
+  measure();
+  grid.classList.add('stack-pending');
+
+  var resizeTimer;
+  function onResize() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(measure, 120);
+  }
+  window.addEventListener('resize', onResize);
+
+  var observer = new IntersectionObserver(function (entries) {
+    if (!entries[0].isIntersecting) return;
+    observer.disconnect();
+    window.removeEventListener('resize', onResize);
+    grid.classList.add('stack-go');        // switches the transition on...
+    grid.classList.remove('stack-pending'); // ...then the cards glide from the pile to their places
+    setTimeout(function () {
+      grid.classList.remove('stack-go');
+      cards.forEach(function (card) {
+        card.style.removeProperty('--sx');
+        card.style.removeProperty('--sy');
+        card.style.removeProperty('--i');
+      });
+    }, 2600);
+  }, { rootMargin: '0px 0px -35% 0px', threshold: 0.15 });
+  observer.observe(grid);
+}
+
 function initAll() {
   initButtonGlare();
+  initServiceStack();
   initContactForm();
   initGallery();
   initShowcaseReveal();
