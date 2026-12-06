@@ -90,7 +90,7 @@ function initContactForm() {
     e.preventDefault();
     var submitBtn = form.querySelector('button[type="submit"]');
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Sending...';
+    setButtonText(submitBtn, 'Sending...');
     status.textContent = '';
     status.className = 'form-status';
 
@@ -111,7 +111,7 @@ function initContactForm() {
         status.textContent = 'Something went wrong sending your message. Please call us at (360) 316-4776 instead.';
         status.className = 'form-status error';
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Send Message';
+        setButtonText(submitBtn, 'Send Message');
       });
   });
 }
@@ -312,7 +312,35 @@ function initShowcaseReveal() {
   observer.observe(gallery);
 }
 
+// Buttons: wrap each label so the CSS can trace the outline of every letter with a white glare on hover
+function initButtonGlare() {
+  var buttons = document.querySelectorAll('.btn-primary, .btn-secondary, .call-btn, .nav-cta');
+  Array.prototype.forEach.call(buttons, function (btn) {
+    if (btn.children.length) return;
+    var label = btn.textContent.replace(/\s+/g, ' ').trim();
+    if (!label) return;
+    var span = document.createElement('span');
+    span.className = 'glare-text';
+    span.setAttribute('data-text', label);
+    span.textContent = label;
+    btn.textContent = '';
+    btn.appendChild(span);
+  });
+}
+
+// Change a button's label without losing its glare wrapper
+function setButtonText(btn, text) {
+  var glare = btn.querySelector('.glare-text');
+  if (glare) {
+    glare.textContent = text;
+    glare.setAttribute('data-text', text);
+  } else {
+    btn.textContent = text;
+  }
+}
+
 function initAll() {
+  initButtonGlare();
   initContactForm();
   initGallery();
   initShowcaseReveal();

@@ -838,3 +838,47 @@ nav.main-nav a.nav-cta:hover { background: var(--brand-accent-light); color: var
   nav.main-nav a.nav-cta { padding: 5px 10px; }
   .brand { font-size: 1.1rem; }
 }
+
+/* Button hover: one bright white glare slowly traces the outline of each letter.
+   js/main.js wraps each button label in .glare-text; ::after repeats the label as a white outline, masked to a narrow moving band. */
+.glare-text { position: relative; display: inline-block; }
+.glare-text::after {
+  content: attr(data-text);
+  content: attr(data-text) / "";
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  width: calc(100% + 20px);
+  height: calc(100% + 20px);
+  padding: 10px;
+  box-sizing: border-box;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.3px #fff;
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 5px rgba(255, 255, 255, 0.95));
+  -webkit-mask-image: linear-gradient(100deg, transparent 43%, #000 50%, transparent 57%);
+  mask-image: linear-gradient(100deg, transparent 43%, #000 50%, transparent 57%);
+  -webkit-mask-size: 300% 100%;
+  mask-size: 300% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+@keyframes btnGlare {
+  0% { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+  85%, 100% { -webkit-mask-position: 0% 0; mask-position: 0% 0; }
+}
+a:focus-visible > .glare-text::after,
+button:not(:disabled):focus-visible > .glare-text::after { opacity: 1; animation: btnGlare 3.4s linear infinite; }
+@media (hover: hover) {
+  a:hover > .glare-text::after,
+  button:not(:disabled):hover > .glare-text::after { opacity: 1; animation: btnGlare 3.4s linear infinite; }
+}
+/* the glare needs a dark fill behind it to show, so the light-background outline buttons and the header audit button darken on hover */
+.btn-secondary[style*="--brand-dark"]:hover { background: var(--pal-deep); color: #fff !important; }
+nav.main-nav a.nav-cta:hover { background: rgba(195, 217, 213, 0.16); color: #fff; }
+@media (prefers-reduced-motion: reduce) { .glare-text::after { display: none; } }
