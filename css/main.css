@@ -882,3 +882,15 @@ button:not(:disabled):focus-visible > .glare-text::after { opacity: 0.6; animati
 .btn-secondary[style*="--brand-dark"]:hover { background: var(--pal-deep); color: #fff !important; }
 nav.main-nav a.nav-cta:hover { background: rgba(195, 217, 213, 0.16); color: #fff; }
 @media (prefers-reduced-motion: reduce) { .glare-text::after { display: none; } }
+
+/* Hero graph: on load the line is already half drawn, then very slowly keeps growing up to its highest point.
+   The polyline has pathLength="100" (index.html); the dots fade in as the line reaches them. Without animation (reduced motion) the whole line just shows. */
+.hero-graphic polyline { stroke-linecap: round; stroke-linejoin: round; animation: heroGraphGrow 16s linear 0.5s both; }
+@keyframes heroGraphGrow {
+  from { stroke-dasharray: 100; stroke-dashoffset: 50; }
+  to { stroke-dasharray: 100; stroke-dashoffset: 0; }
+}
+@keyframes heroDotIn { from { opacity: 0; } }
+.hero-graphic g circle:nth-child(3) { animation: heroDotIn 0.8s ease 1.9s backwards; }
+.hero-graphic g circle:nth-child(4) { animation: heroDotIn 0.8s ease 11.5s backwards; }
+.hero-graphic g circle:nth-child(5) { animation: heroDotIn 0.8s ease 16.3s backwards; }
