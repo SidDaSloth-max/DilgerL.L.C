@@ -116,7 +116,8 @@ function initContactForm() {
   });
 }
 
-// Recent Work gallery: cards in view are set by --per-view in the CSS (3 on desktop); next/previous loop endlessly
+// Recent Work gallery: 3 cards in view (set by --per-view in the CSS) with a faded card on each side; next/previous loop endlessly.
+// The track always holds [faded left card, cards in view..., faded right card, ...the rest], resting one card to the left.
 function initGallery() {
   var gallery = document.querySelector('[data-gallery]');
   if (!gallery) return;
@@ -124,9 +125,8 @@ function initGallery() {
   var track = gallery.querySelector('.gallery-track');
   var prevBtn = gallery.querySelector('.gallery-prev');
   var nextBtn = gallery.querySelector('.gallery-next');
-  var dots = gallery.querySelectorAll('.gallery-dot');
   var status = gallery.querySelector('.gallery-status');
-  if (!viewport || !track || !prevBtn || !nextBtn || track.children.length < 2) return;
+  if (!viewport || !track || !prevBtn || !nextBtn || track.children.length < 4) return;
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   var animating = false;
@@ -137,32 +137,34 @@ function initGallery() {
     return n > 0 ? n : 1;
   }
 
-  // Distance from one card to the next, including the gap
-  function stepSize() {
-    return track.children[1].offsetLeft - track.children[0].offsetLeft;
+  // Slides the track so that card k sits at the left edge of the cards in view (k = 1 is the resting position)
+  function pos(k) {
+    return 'translateX(calc((100% + var(--gap)) / var(--per-view) * ' + (-k) + '))';
   }
 
-  // Only the cards in view can be tabbed to or read out; the dots show which projects are in front
-  function refresh(announce) {
+  // Cards from index "from" to "to" are the ones in view; everything else is faded and can't be tabbed to or read out
+  function fade(from, to) {
+    for (var i = 0; i < track.children.length; i++) {
+      track.children[i].classList.toggle('is-faded', i < from || i > to);
+    }
+  }
+
+  function applyState(announce) {
     var n = perView();
-    var shown = {};
     var names = [];
+    fade(1, n);
     for (var i = 0; i < track.children.length; i++) {
       var slide = track.children[i];
-      if (i < n) {
+      if (i >= 1 && i <= n) {
         slide.removeAttribute('inert');
         slide.removeAttribute('aria-hidden');
-        shown[slide.getAttribute('data-index')] = true;
         names.push(slide.getAttribute('data-name'));
       } else {
         slide.setAttribute('inert', '');
         slide.setAttribute('aria-hidden', 'true');
       }
     }
-    for (var d = 0; d < dots.length; d++) {
-      dots[d].classList.toggle('is-active', !!shown[String(d + 1)]);
-    }
-    gallery.classList.toggle('is-static', track.children.length <= n);
+    gallery.classList.toggle('is-static', track.children.length < n + 2);
     if (announce && status) status.textContent = 'Showing ' + names.join(', ') + '.';
   }
 
@@ -182,40 +184,50 @@ function initGallery() {
   }
 
   function go(dir) {
-    if (animating || track.children.length <= perView()) return;
-    var first = track.firstElementChild;
-    var last = track.lastElementChild;
+    var n = perView();
+    if (animating || track.children.length < n + 2) return;
 
     if (reduceMotion.matches) {
-      if (dir > 0) track.appendChild(first); else track.insertBefore(last, first);
-      refresh(true);
+      if (dir > 0) track.appendChild(track.firstElementChild);
+      else track.insertBefore(track.lastElementChild, track.firstElementChild);
+      applyState(true);
       return;
     }
 
     animating = true;
-    var dist = stepSize();
     void track.offsetWidth; // settle any pending reset before animating again
 
     if (dir > 0) {
+      // With few projects the faded card sliding in on the right has to be borrowed for a moment
+      var clone = null;
+      if (track.children.length < n + 3) {
+        clone = track.firstElementChild.cloneNode(true);
+        clone.setAttribute('inert', '');
+        clone.setAttribute('aria-hidden', 'true');
+        track.appendChild(clone);
+      }
       track.style.transition = 'transform ' + DURATION + 'ms ease';
-      track.style.transform = 'translateX(' + (-dist) + 'px)';
+      fade(2, n + 1);
+      track.style.transform = pos(2);
       whenDone(function () {
         track.style.transition = 'none';
-        track.appendChild(first);
-        track.style.transform = 'translateX(0)';
-        refresh(true);
+        if (clone) track.removeChild(clone);
+        track.appendChild(track.firstElementChild);
+        track.style.transform = pos(1);
+        applyState(true);
         animating = false;
       });
     } else {
-      // Bring the last card round to the front, offset out of sight, then slide it in
+      // Bring the last card round to the front, offset out of sight, then slide everything back one place
       track.style.transition = 'none';
-      track.insertBefore(last, first);
-      track.style.transform = 'translateX(' + (-dist) + 'px)';
+      track.insertBefore(track.lastElementChild, track.firstElementChild);
+      track.style.transform = pos(2);
       void track.offsetWidth;
       track.style.transition = 'transform ' + DURATION + 'ms ease';
-      track.style.transform = 'translateX(0)';
+      fade(1, n);
+      track.style.transform = pos(1);
       whenDone(function () {
-        refresh(true);
+        applyState(true);
         animating = false;
       });
     }
@@ -244,10 +256,13 @@ function initGallery() {
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
   }, { passive: true });
 
-  window.addEventListener('resize', function () { if (!animating) refresh(false); });
+  window.addEventListener('resize', function () { if (!animating) applyState(false); });
 
+  // The last project starts as the faded card on the left of the first one
+  track.insertBefore(track.lastElementChild, track.firstElementChild);
+  track.style.transform = pos(1);
   gallery.classList.add('is-ready');
-  refresh(false);
+  applyState(false);
 }
 
 function initAll() {
