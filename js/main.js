@@ -60,6 +60,15 @@ function initContactForm() {
   var status = document.getElementById('contactFormStatus');
   if (!form || !status) return;
 
+  // Pricing page buttons link here with ?interest=<option text> to pre-select the matching service
+  var wanted = new URLSearchParams(window.location.search).get('interest');
+  var select = document.getElementById('contact-interest');
+  if (wanted && select) {
+    for (var i = 0; i < select.options.length; i++) {
+      if (select.options[i].text === wanted) { select.selectedIndex = i; break; }
+    }
+  }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var submitBtn = form.querySelector('button[type="submit"]');
@@ -75,7 +84,8 @@ function initContactForm() {
     })
       .then(function (response) {
         if (!response.ok) throw new Error('Submission failed');
-        trackFormSubmit('contact_form');
+        var sourceField = form.querySelector('input[name="source"]');
+        trackFormSubmit(sourceField ? sourceField.value : 'contact_form');
         form.style.display = 'none';
         status.textContent = "Thanks! Your message has been sent — we'll get back to you within one business day.";
         status.className = 'form-status success';
