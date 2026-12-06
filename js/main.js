@@ -25,6 +25,23 @@ if (navToggle && mainNav) {
   });
 }
 
+// The header stays hidden at the top of the page and fades in once the visitor scrolls
+var siteHeader = document.querySelector('.site-header');
+function updateHeaderVisibility() {
+  if (!siteHeader) return;
+  if (window.scrollY > 80) {
+    siteHeader.classList.add('visible');
+  } else {
+    siteHeader.classList.remove('visible');
+    if (mainNav && navToggle) {
+      mainNav.classList.remove('open');
+      navToggle.setAttribute('aria-expanded', 'false');
+    }
+  }
+}
+window.addEventListener('scroll', updateHeaderVisibility, { passive: true });
+updateHeaderVisibility();
+
 var yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
 

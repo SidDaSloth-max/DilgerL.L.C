@@ -35,6 +35,16 @@ header.site-header {
   left: 0;
   right: 0;
   z-index: 50;
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+header.site-header.visible,
+header.site-header:focus-within {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
 }
 .header-inner {
   display: flex;
