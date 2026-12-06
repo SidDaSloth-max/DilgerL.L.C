@@ -413,8 +413,8 @@ p.section-sub {
 .gallery.is-ready { margin-inline: calc((100% - min(1260px, 100vw - 40px)) / 2); }
 .gallery.is-ready .gallery-viewport {
   overflow: hidden;
-  padding: 10px var(--side) 30px;
-  margin: -10px 0 -30px;
+  padding: 26px var(--side) 64px;
+  margin: -26px 0 -64px;
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 calc(var(--side) - var(--gap)), #000 calc(100% - var(--side) + var(--gap)), transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0, #000 calc(var(--side) - var(--gap)), #000 calc(100% - var(--side) + var(--gap)), transparent 100%);
 }
@@ -428,7 +428,7 @@ p.section-sub {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  transition: transform 0.2s, box-shadow 0.2s, opacity 0.5s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, opacity 0.5s ease;
 }
 .gallery.is-ready .gallery-slide.is-faded { opacity: 0.45; }
 .gallery.is-ready .gallery-slide .portfolio-body { flex: 1; display: flex; flex-direction: column; }
@@ -478,6 +478,101 @@ p.section-sub {
   }
 }
 @media (max-width: 479px) { .gallery { --gap: 14px; --peek: 14px; --btn: 40px; } }
+/* Recent Work showcase: dark section, glowing cards, and a slide-in the first time it scrolls into view (js/main.js) */
+.portfolio-section.showcase {
+  position: relative;
+  isolation: isolate;
+  padding: 92px 20px 104px;
+  background:
+    radial-gradient(900px 480px at 12% -5%, rgba(50, 110, 143, 0.38), transparent 62%),
+    radial-gradient(820px 460px at 95% 105%, rgba(37, 99, 235, 0.24), transparent 62%),
+    linear-gradient(180deg, #0a1422 0%, #0f1b2d 50%, #132640 100%);
+}
+.showcase::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(185, 217, 235, 0.16) 1px, transparent 1.4px);
+  background-size: 28px 28px;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent);
+}
+.showcase-head { text-align: center; }
+.showcase-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 6px 14px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--brand-accent-light);
+  border: 1px solid rgba(185, 217, 235, 0.28);
+  border-radius: 999px;
+  background: rgba(185, 217, 235, 0.07);
+}
+.showcase-eyebrow::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--brand-accent-light);
+  box-shadow: 0 0 10px var(--brand-accent-light);
+}
+.showcase h2.section-title {
+  color: #fff;
+  font-size: clamp(1.9rem, 4vw, 2.7rem);
+  letter-spacing: -0.01em;
+  margin-bottom: 14px;
+}
+.showcase h2.section-title::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 4px;
+  margin: 18px auto 0;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--brand-accent), var(--brand-accent-light));
+}
+.showcase p.section-sub { color: rgba(207, 220, 238, 0.88); margin-bottom: 52px; }
+.showcase .portfolio-card {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.7);
+}
+.showcase .portfolio-card:hover {
+  transform: translateY(-8px);
+  border-color: rgba(185, 217, 235, 0.5);
+  box-shadow: 0 34px 60px -22px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(185, 217, 235, 0.18), 0 0 44px -6px rgba(50, 110, 143, 0.6);
+}
+.showcase .browser-mock .mock-photo { transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.showcase .portfolio-card:hover .browser-mock .mock-photo { transform: scale(1.08); }
+.showcase .gallery.is-ready .gallery-btn:hover {
+  background: var(--brand-accent);
+  border-color: var(--brand-accent);
+  color: #fff;
+}
+
+/* Slide-in: hidden until the section scrolls into view, then the cards come in from the sides */
+.showcase.reveal-pending .showcase-head,
+.showcase.reveal-pending .gallery.is-ready .gallery-slide,
+.showcase.reveal-pending .gallery.is-ready .gallery-btn { opacity: 0; }
+@keyframes showcaseFromLeft { from { opacity: 0; transform: translateX(-170px) rotate(-2.5deg) scale(0.96); } }
+@keyframes showcaseFromRight { from { opacity: 0; transform: translateX(170px) rotate(2.5deg) scale(0.96); } }
+@keyframes showcaseRise { from { opacity: 0; transform: translateY(54px) scale(0.94); } }
+@keyframes showcaseFade { from { opacity: 0; } }
+@keyframes showcaseHead { from { opacity: 0; transform: translateY(22px); } }
+.showcase.is-revealed .showcase-head { animation: showcaseHead 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.showcase.is-revealed .reveal-left { animation: showcaseFromLeft 1s cubic-bezier(0.2, 0.75, 0.2, 1) 0.1s backwards; }
+.showcase.is-revealed .reveal-right { animation: showcaseFromRight 1s cubic-bezier(0.2, 0.75, 0.2, 1) 0.1s backwards; }
+.showcase.is-revealed .reveal-up { animation: showcaseRise 1s cubic-bezier(0.2, 0.75, 0.2, 1) 0.3s backwards; }
+.showcase.is-revealed .reveal-fade { animation: showcaseFade 0.9s ease 0.9s backwards; }
+.showcase.is-revealed .gallery-btn { animation: showcaseFade 0.8s ease 1s backwards; }
+
 .portfolio-status {
   display: inline-block;
   font-size: 0.75rem;

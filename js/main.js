@@ -265,9 +265,57 @@ function initGallery() {
   applyState(false);
 }
 
+// Recent Work: the first time the gallery scrolls into view, the cards slide in from the sides
+function initShowcaseReveal() {
+  var section = document.querySelector('.showcase');
+  var gallery = section && section.querySelector('[data-gallery]');
+  var track = gallery && gallery.querySelector('.gallery-track');
+  if (!track || !('IntersectionObserver' in window)) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  section.classList.add('reveal-pending');
+
+  function reveal() {
+    var kids = Array.prototype.slice.call(track.children);
+    var ready = gallery.classList.contains('is-ready');
+    var n = parseInt(getComputedStyle(gallery).getPropertyValue('--per-view'), 10) || 1;
+    var first = ready ? 1 : 0;           // when ready, the card before the visible ones is the faded one on the left
+    var last = first + n - 1;
+    kids.forEach(function (slide, i) {
+      if (i < first - 1 || i > last + 1) return;
+      if (i < first || i > last) { slide.classList.add('reveal-fade'); return; }
+      if (n === 1) slide.classList.add('reveal-up');
+      else if (i === first) slide.classList.add('reveal-left');
+      else if (i === last) slide.classList.add('reveal-right');
+      else slide.classList.add('reveal-up');
+    });
+    section.classList.remove('reveal-pending');
+    section.classList.add('is-revealed');
+    // Tidy up once it has played, so moving cards later never replays it
+    setTimeout(function () {
+      section.classList.remove('is-revealed');
+      kids.forEach(function (slide) {
+        slide.classList.remove('reveal-left', 'reveal-right', 'reveal-up', 'reveal-fade');
+      });
+    }, 2400);
+  }
+
+  var observer = new IntersectionObserver(function (entries) {
+    for (var i = 0; i < entries.length; i++) {
+      if (entries[i].isIntersecting) {
+        observer.disconnect();
+        reveal();
+        return;
+      }
+    }
+  }, { threshold: 0.2 });
+  observer.observe(gallery);
+}
+
 function initAll() {
   initContactForm();
   initGallery();
+  initShowcaseReveal();
 }
 
 if (document.readyState === 'loading') {
