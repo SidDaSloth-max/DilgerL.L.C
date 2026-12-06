@@ -42,6 +42,12 @@ function trackFormSubmit(label) {
   }
 }
 
+function trackCta(label) {
+  if (typeof gtag === 'function') {
+    gtag('event', 'cta_click', { event_category: 'engagement', event_label: label });
+  }
+}
+
 function trackOutbound(label) {
   if (typeof gtag === 'function') {
     gtag('event', 'outbound_click', { event_category: 'engagement', event_label: label });

@@ -568,6 +568,9 @@ footer.site-footer {
 
 @media (max-width: 780px) {
   .about-section .container { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 880px) {
   nav.main-nav {
     position: absolute;
     top: 100%;
@@ -603,3 +606,29 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .req { color: #b91c1c; margin-left: 2px; }
 .form-required-note { margin: 0; color: var(--text-muted); font-size: 0.85rem; }
 picture { display: contents; }
+
+/* Header call-to-action + tighter nav on mid-size screens */
+nav.main-nav a.nav-cta { border: 2px solid var(--brand-accent-light); color: var(--brand-accent-light); padding: 6px 14px; border-radius: 6px; font-weight: 700; white-space: nowrap; }
+nav.main-nav a.nav-cta:hover { background: var(--brand-accent-light); color: var(--brand-dark); }
+
+/* Pricing */
+.pricing-section { background: var(--bg-light); }
+.pricing-section.alt { background: #fff; }
+.pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 22px; max-width: 1000px; margin: 0 auto; }
+.price-card { background: #fff; border: 1px solid var(--border-color); border-radius: 14px; padding: 30px 26px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.pricing-section.alt .price-card { background: var(--bg-light); }
+.price-card .price-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand-accent-dark); background: #eaf2f7; padding: 4px 12px; border-radius: 20px; margin-bottom: 14px; }
+.price-card h3 { margin: 0 0 6px; color: var(--brand-dark); font-size: 1.2rem; }
+.price-card .price-amount { font-size: 2.6rem; font-weight: 800; color: var(--brand-dark); line-height: 1.1; margin: 8px 0 6px; }
+.price-card .price-amount small { font-size: 1rem; font-weight: 600; color: var(--text-muted); }
+.price-card p { color: var(--text-muted); margin: 8px 0 22px; font-size: 0.97rem; }
+.price-card .btn-primary { margin-top: auto; padding: 13px 28px; font-size: 1rem; }
+.pricing-section.alt .price-card p { margin-bottom: 0; }
+
+@media (min-width: 881px) and (max-width: 1080px) {
+  nav.main-nav { gap: 12px; }
+  nav.main-nav a { font-size: 0.88rem; }
+  .call-btn { padding: 8px 12px; }
+  nav.main-nav a.nav-cta { padding: 5px 10px; }
+  .brand { font-size: 1.1rem; }
+}
