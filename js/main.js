@@ -116,8 +116,143 @@ function initContactForm() {
   });
 }
 
+// Recent Work gallery: cards in view are set by --per-view in the CSS (3 on desktop); next/previous loop endlessly
+function initGallery() {
+  var gallery = document.querySelector('[data-gallery]');
+  if (!gallery) return;
+  var viewport = gallery.querySelector('.gallery-viewport');
+  var track = gallery.querySelector('.gallery-track');
+  var prevBtn = gallery.querySelector('.gallery-prev');
+  var nextBtn = gallery.querySelector('.gallery-next');
+  var dots = gallery.querySelectorAll('.gallery-dot');
+  var status = gallery.querySelector('.gallery-status');
+  if (!viewport || !track || !prevBtn || !nextBtn || track.children.length < 2) return;
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var animating = false;
+  var DURATION = 500;
+
+  function perView() {
+    var n = parseInt(getComputedStyle(gallery).getPropertyValue('--per-view'), 10);
+    return n > 0 ? n : 1;
+  }
+
+  // Distance from one card to the next, including the gap
+  function stepSize() {
+    return track.children[1].offsetLeft - track.children[0].offsetLeft;
+  }
+
+  // Only the cards in view can be tabbed to or read out; the dots show which projects are in front
+  function refresh(announce) {
+    var n = perView();
+    var shown = {};
+    var names = [];
+    for (var i = 0; i < track.children.length; i++) {
+      var slide = track.children[i];
+      if (i < n) {
+        slide.removeAttribute('inert');
+        slide.removeAttribute('aria-hidden');
+        shown[slide.getAttribute('data-index')] = true;
+        names.push(slide.getAttribute('data-name'));
+      } else {
+        slide.setAttribute('inert', '');
+        slide.setAttribute('aria-hidden', 'true');
+      }
+    }
+    for (var d = 0; d < dots.length; d++) {
+      dots[d].classList.toggle('is-active', !!shown[String(d + 1)]);
+    }
+    gallery.classList.toggle('is-static', track.children.length <= n);
+    if (announce && status) status.textContent = 'Showing ' + names.join(', ') + '.';
+  }
+
+  function whenDone(fn) {
+    var finished = false;
+    var timer;
+    function finish() {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      track.removeEventListener('transitionend', onEnd);
+      fn();
+    }
+    function onEnd(e) { if (e.target === track) finish(); }
+    track.addEventListener('transitionend', onEnd);
+    timer = setTimeout(finish, DURATION + 150);
+  }
+
+  function go(dir) {
+    if (animating || track.children.length <= perView()) return;
+    var first = track.firstElementChild;
+    var last = track.lastElementChild;
+
+    if (reduceMotion.matches) {
+      if (dir > 0) track.appendChild(first); else track.insertBefore(last, first);
+      refresh(true);
+      return;
+    }
+
+    animating = true;
+    var dist = stepSize();
+    void track.offsetWidth; // settle any pending reset before animating again
+
+    if (dir > 0) {
+      track.style.transition = 'transform ' + DURATION + 'ms ease';
+      track.style.transform = 'translateX(' + (-dist) + 'px)';
+      whenDone(function () {
+        track.style.transition = 'none';
+        track.appendChild(first);
+        track.style.transform = 'translateX(0)';
+        refresh(true);
+        animating = false;
+      });
+    } else {
+      // Bring the last card round to the front, offset out of sight, then slide it in
+      track.style.transition = 'none';
+      track.insertBefore(last, first);
+      track.style.transform = 'translateX(' + (-dist) + 'px)';
+      void track.offsetWidth;
+      track.style.transition = 'transform ' + DURATION + 'ms ease';
+      track.style.transform = 'translateX(0)';
+      whenDone(function () {
+        refresh(true);
+        animating = false;
+      });
+    }
+  }
+
+  prevBtn.addEventListener('click', function () { go(-1); });
+  nextBtn.addEventListener('click', function () { go(1); });
+
+  gallery.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') { go(-1); }
+    else if (e.key === 'ArrowRight') { go(1); }
+  });
+
+  // Swipe on touch screens
+  var startX = null;
+  var startY = null;
+  viewport.addEventListener('touchstart', function (e) {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  viewport.addEventListener('touchend', function (e) {
+    if (startX === null) return;
+    var dx = e.changedTouches[0].clientX - startX;
+    var dy = e.changedTouches[0].clientY - startY;
+    startX = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
+  }, { passive: true });
+
+  window.addEventListener('resize', function () { if (!animating) refresh(false); });
+
+  gallery.classList.add('is-ready');
+  refresh(false);
+}
+
 function initAll() {
   initContactForm();
+  initGallery();
 }
 
 if (document.readyState === 'loading') {
