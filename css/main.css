@@ -854,8 +854,8 @@ nav.main-nav a.nav-cta:hover { background: var(--brand-accent-light); color: var
   box-sizing: border-box;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1.3px #fff;
-  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 5px rgba(255, 255, 255, 0.95));
+  -webkit-text-stroke: 1.2px rgba(255, 255, 255, 0.85);
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.5));
   -webkit-mask-image: linear-gradient(100deg, transparent 43%, #000 50%, transparent 57%);
   mask-image: linear-gradient(100deg, transparent 43%, #000 50%, transparent 57%);
   -webkit-mask-size: 300% 100%;
@@ -873,10 +873,10 @@ nav.main-nav a.nav-cta:hover { background: var(--brand-accent-light); color: var
   85%, 100% { -webkit-mask-position: 0% 0; mask-position: 0% 0; }
 }
 a:focus-visible > .glare-text::after,
-button:not(:disabled):focus-visible > .glare-text::after { opacity: 1; animation: btnGlare 3.4s linear infinite; }
+button:not(:disabled):focus-visible > .glare-text::after { opacity: 0.6; animation: btnGlare 3.4s linear infinite; }
 @media (hover: hover) {
   a:hover > .glare-text::after,
-  button:not(:disabled):hover > .glare-text::after { opacity: 1; animation: btnGlare 3.4s linear infinite; }
+  button:not(:disabled):hover > .glare-text::after { opacity: 0.6; animation: btnGlare 3.4s linear infinite; }
 }
 /* the glare needs a dark fill behind it to show, so the light-background outline buttons and the header audit button darken on hover */
 .btn-secondary[style*="--brand-dark"]:hover { background: var(--pal-deep); color: #fff !important; }
