@@ -909,3 +909,27 @@ nav.main-nav a.nav-cta:hover { background: rgba(195, 217, 213, 0.16); color: #ff
 .services-grid .service-card:nth-child(2) { --sr: 3deg; --jx: 8px; --jy: -3px; --sd: 0.09s; }
 .services-grid .service-card:nth-child(3) { --sr: -2deg; --jx: -4px; --jy: -6px; --sd: 0.18s; }
 .services-grid .service-card:nth-child(4) { --sr: 5deg; --jx: 6px; --jy: 5px; --sd: 0.27s; }
+
+/* Social icons (hero + every footer) */
+.social-links { display: flex; justify-content: center; gap: 14px; }
+.social-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: var(--pal-seafoam);
+  border: 1.5px solid rgba(195, 217, 213, 0.45);
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+.social-links a:hover,
+.social-links a:focus-visible {
+  background: var(--pal-seafoam);
+  border-color: var(--pal-seafoam);
+  color: var(--pal-deep);
+  transform: translateY(-2px);
+}
+.social-links svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hero .social-links { margin-top: 26px; }
+.hero .social-links a { width: 46px; height: 46px; }
