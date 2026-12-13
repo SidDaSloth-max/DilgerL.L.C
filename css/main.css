@@ -959,9 +959,9 @@ nav.main-nav a.nav-cta:hover { background: rgba(195, 217, 213, 0.16); color: #ff
 
 /* Contact form as a spiral notepad; a sent page flips over the binding (flipToCleanPage in main.js) */
 .contact-form-section { overflow: hidden; }
-.notepad { position: relative; max-width: 520px; margin: 0 auto; padding-top: 40px; perspective: 4000px; perspective-origin: 50% 40px; }
+.notepad { position: relative; max-width: 920px; margin: 0 auto; padding-top: 40px; perspective: 4000px; perspective-origin: 50% 40px; }
 .notepad::before { content: ""; position: absolute; left: 20px; right: 20px; top: 0; height: 58px; z-index: 3; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='58' viewBox='0 0 54 58'%3E%3Cg fill='none' stroke='%23161616' stroke-width='2.6'%3E%3Cellipse cx='22.5' cy='26' rx='4.6' ry='23'/%3E%3Cellipse cx='31.5' cy='26' rx='4.6' ry='23'/%3E%3C/g%3E%3Crect x='16.5' y='38' width='21' height='17' rx='2' fill='%23161616'/%3E%3C/svg%3E") 0 0 / 54px 58px space no-repeat; }
-.notepad .contact-form { grid-template-columns: minmax(0, 1fr); position: relative; z-index: 1; max-width: none; margin: 0; padding: 40px 40px 40px; border: 1px solid #e1e4e4; border-radius: 4px 4px 26px 26px; box-shadow: 0 1px 2px rgba(30,45,46,0.12), 0 18px 40px rgba(30,45,46,0.14); }
+.notepad .contact-form { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; position: relative; z-index: 1; max-width: none; margin: 0; padding: 40px 40px 40px; border: 1px solid #e1e4e4; border-radius: 4px 4px 26px 26px; box-shadow: 0 1px 2px rgba(30,45,46,0.12), 0 18px 40px rgba(30,45,46,0.14); }
 .notepad .pad-date { margin: 0; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: var(--text-muted); }
 .notepad .pad-date span { margin-left: 10px; letter-spacing: 0.1em; }
 .notepad .contact-form label[for] { font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); }
@@ -979,4 +979,8 @@ nav.main-nav a.nav-cta:hover { background: rgba(195, 217, 213, 0.16); color: #ff
 @media (max-width: 479px) {
   .notepad .contact-form { padding-left: 22px; padding-right: 22px; }
   .notepad::before { background-size: 42px 58px; }
+}
+.notepad .contact-form > .pad-date, .notepad .contact-form > .form-wide, .notepad .contact-form > button { grid-column: 1 / -1; }
+@media (max-width: 719px) {
+  .notepad .contact-form { grid-template-columns: minmax(0, 1fr); }
 }
