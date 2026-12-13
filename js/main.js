@@ -71,6 +71,41 @@ function trackOutbound(label) {
   }
 }
 
+// The sent page flips up over the spiral binding like a notepad page, leaving a clean form underneath
+function flipToCleanPage(form) {
+  var pad = form.parentNode;
+  if (!pad.classList.contains('notepad') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    form.reset();
+    return;
+  }
+
+  // A picture of the filled-in page: same markup and values, but no ids or names and not clickable
+  var page = document.createElement('div');
+  page.className = form.className + ' flip-page';
+  page.setAttribute('aria-hidden', 'true');
+  page.setAttribute('inert', '');
+  Array.prototype.forEach.call(form.children, function (child) { page.appendChild(child.cloneNode(true)); });
+  var filled = form.querySelectorAll('input, select, textarea');
+  Array.prototype.forEach.call(page.querySelectorAll('input, select, textarea'), function (field, i) {
+    if (field.type === 'checkbox') field.checked = filled[i].checked;
+    else field.value = filled[i].value;
+    field.removeAttribute('id');
+    field.removeAttribute('name');
+  });
+  pad.appendChild(page);
+  form.reset();
+
+  function remove() { if (page.parentNode) page.parentNode.removeChild(page); }
+  page.addEventListener('animationend', function (e) { if (e.target === page && e.animationName === 'pageFlip') remove(); });
+  setTimeout(remove, 2000);
+}
+
+// Today's date in the corner of the notepad page
+function initPadDate() {
+  var today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-today]'), function (el) { el.textContent = today; });
+}
+
 // Netlify Forms AJAX submission
 function initContactForm() {
   var form = document.getElementById('contactFormEl');
@@ -103,7 +138,9 @@ function initContactForm() {
         if (!response.ok) throw new Error('Submission failed');
         var sourceField = form.querySelector('input[name="source"]');
         trackFormSubmit(sourceField ? sourceField.value : 'contact_form');
-        form.style.display = 'none';
+        submitBtn.disabled = false;
+        setButtonText(submitBtn, 'Send Message');
+        flipToCleanPage(form);
         status.textContent = "Thanks! Your message has been sent — we'll get back to you within one business day.";
         status.className = 'form-status success';
       })
@@ -425,6 +462,7 @@ function initAll() {
   initButtonGlare();
   initServiceStack();
   initContactForm();
+  initPadDate();
   initGallery();
   initShowcaseReveal();
   initPriceChecks();
