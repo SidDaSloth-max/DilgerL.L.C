@@ -108,7 +108,7 @@ function initContactForm() {
         status.className = 'form-status success';
       })
       .catch(function () {
-        status.textContent = 'Something went wrong sending your message. Please call us at (360) 316-4776 instead.';
+        status.textContent = 'Something went wrong sending your message. Please call us at (360) 363-0584 instead.';
         status.className = 'form-status error';
         submitBtn.disabled = false;
         setButtonText(submitBtn, 'Send Message');
