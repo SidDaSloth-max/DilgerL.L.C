@@ -947,3 +947,12 @@ nav.main-nav a.nav-cta:hover { background: rgba(195, 217, 213, 0.16); color: #ff
 .price-features li.is-highlight span { display: block; margin-top: 2px; font-size: 0.86rem; color: var(--text-muted); }
 .price-features li.is-highlight strong .verified-badge { display: inline-block; width: 18px; height: 18px; margin-left: 5px; vertical-align: -4px; }
 .price-features li.is-highlight strong .badge-keep { display: inline; margin: 0; font-size: inherit; color: inherit; white-space: nowrap; }
+
+/* Pricing check marks pop in at random (initPriceChecks in main.js) */
+.price-features.checks-pending li::before { opacity: 0; }
+.price-features.checks-pending.checks-go li::before { animation: checkPop 0.5s ease-out var(--check-delay, 0s) both; }
+@keyframes checkPop {
+  0% { opacity: 0; transform: rotate(45deg) scale(0); }
+  70% { opacity: 1; transform: rotate(45deg) scale(1.5); }
+  100% { opacity: 1; transform: rotate(45deg) scale(1); }
+}

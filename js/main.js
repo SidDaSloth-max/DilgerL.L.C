@@ -393,12 +393,41 @@ function initServiceStack() {
   observer.observe(grid);
 }
 
+// Pricing check marks pop in one at a time, in a random order, as each list scrolls into view
+function initPriceChecks() {
+  var lists = Array.prototype.slice.call(document.querySelectorAll('.price-features'));
+  if (!lists.length || !('IntersectionObserver' in window)) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      observer.unobserve(entry.target);
+      var items = Array.prototype.slice.call(entry.target.children);
+      for (var i = items.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var swap = items[i]; items[i] = items[j]; items[j] = swap;
+      }
+      items.forEach(function (item, slot) {
+        item.style.setProperty('--check-delay', (0.15 + slot * 0.3 + Math.random() * 0.2).toFixed(2) + 's');
+      });
+      entry.target.classList.add('checks-go');
+    });
+  }, { rootMargin: '0px 0px -15% 0px', threshold: 0.2 });
+
+  lists.forEach(function (list) {
+    list.classList.add('checks-pending');
+    observer.observe(list);
+  });
+}
+
 function initAll() {
   initButtonGlare();
   initServiceStack();
   initContactForm();
   initGallery();
   initShowcaseReveal();
+  initPriceChecks();
 }
 
 if (document.readyState === 'loading') {
