@@ -829,7 +829,7 @@ nav.main-nav a.nav-cta:hover { background: var(--brand-accent-light); color: var
 .price-card .price-amount small { font-size: 1rem; font-weight: 600; color: var(--text-muted); }
 .price-card p { color: var(--text-muted); margin: 8px 0 22px; font-size: 0.97rem; }
 .price-card .btn-primary { margin-top: auto; padding: 13px 28px; font-size: 1rem; }
-.pricing-section.alt .price-card p { margin-bottom: 0; }
+.pricing-section.alt .price-card p { margin-bottom: 18px; }
 
 @media (min-width: 881px) and (max-width: 1080px) {
   nav.main-nav { gap: 12px; }
@@ -933,3 +933,15 @@ nav.main-nav a.nav-cta:hover { background: rgba(195, 217, 213, 0.16); color: #ff
 .social-links svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .hero .social-links { margin-top: 26px; }
 .hero .social-links a { width: 46px; height: 46px; }
+
+/* Pricing cards: checklist of what is included, plus a coloured top edge per plan */
+.price-card:nth-child(1) { border-top: 5px solid var(--pal-slate); }
+.price-card:nth-child(2) { border-top: 5px solid var(--pal-forest); }
+.price-card:nth-child(3) { border-top: 5px solid var(--pal-sage); }
+.price-features { list-style: none; margin: 0 0 24px; padding: 18px 0 0; border-top: 1px solid var(--border-color); width: 100%; text-align: left; }
+.price-features li { position: relative; margin: 0 0 11px; padding-left: 28px; font-size: 0.93rem; line-height: 1.45; color: var(--text-main); }
+.price-features li::before { content: ""; position: absolute; left: 6px; top: 4px; width: 6px; height: 11px; border: solid var(--pal-forest); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.price-features li.is-highlight { margin-left: -6px; margin-right: -6px; padding: 10px 12px 10px 34px; border-radius: 10px; background: rgba(195, 217, 213, 0.5); }
+.price-features li.is-highlight::before { left: 12px; top: 13px; }
+.price-features li.is-highlight strong { display: block; color: var(--brand-dark); }
+.price-features li.is-highlight span { display: block; margin-top: 2px; font-size: 0.86rem; color: var(--text-muted); }
