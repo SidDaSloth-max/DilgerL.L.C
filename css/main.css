@@ -945,3 +945,5 @@ nav.main-nav a.nav-cta:hover { background: rgba(195, 217, 213, 0.16); color: #ff
 .price-features li.is-highlight::before { left: 12px; top: 13px; }
 .price-features li.is-highlight strong { display: block; color: var(--brand-dark); }
 .price-features li.is-highlight span { display: block; margin-top: 2px; font-size: 0.86rem; color: var(--text-muted); }
+.price-features li.is-highlight strong .verified-badge { display: inline-block; width: 18px; height: 18px; margin-left: 5px; vertical-align: -4px; }
+.price-features li.is-highlight strong .badge-keep { display: inline; margin: 0; font-size: inherit; color: inherit; white-space: nowrap; }
