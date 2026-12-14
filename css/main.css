@@ -75,7 +75,7 @@ header.site-header:focus-within {
   text-decoration: none;
   letter-spacing: 0.2px;
 }
-.brand-logo { width: 42px; height: 42px; flex: 0 0 auto; }
+.brand-logo { width: 36px; height: 36px; flex: 0 0 auto; }
 .brand span { color: var(--brand-accent-light); }
 nav.main-nav { display: flex; gap: 20px; align-items: center; }
 nav.main-nav a {
@@ -89,16 +89,123 @@ nav.main-nav a:hover { color: var(--brand-accent-light); }
   background: var(--brand-accent);
   color: var(--pal-onyx) !important;
   padding: 9px 18px;
-  border-radius: 6px;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
 }
 .call-btn:hover { background: var(--brand-accent-dark); }
 
+/* Primary hero: a full-screen picture above the main hero, fading to onyx at the bottom so the two join up.
+   It scrolls with the page like any section; the slogan moves too (initSlogan in js/main.js). */
+.hero-primary { position: relative; padding: 0; background: var(--pal-onyx); }
+.hero-stage {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(15,15,16,0) 66%, var(--pal-onyx) 100%),
+    var(--pal-onyx) url("../images/hero-galaxy.jpg") center / cover no-repeat;
+}
+/* dims the bright middle of the galaxy so the words stay readable */
+.hero-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 65% 55% at 50% 50%, rgba(15,15,16,0.5), rgba(15,15,16,0));
+}
+/* The slogan: diagonal (top left to bottom right) at the top of the page, stacked in the middle once scrolled */
+.slogan {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+  pointer-events: none;
+  color: #fff;
+  font-family: "Saira", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;  /* Saira Black, loaded in index.html */
+  font-size: clamp(3.25rem, min(9vw, 14vh), 7rem);  /* the vh limit keeps the stack from being cut off on short screens */
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.slogan span {
+  --f: calc(1 - var(--p, 0));
+  display: block;
+  white-space: nowrap;
+  text-shadow: 0 0 30px rgba(15,15,16,0.85), 0 2px 12px rgba(15,15,16,0.8), 0 0 4px rgba(15,15,16,0.6);
+  will-change: transform;  /* each word gets its own layer, so the big shadow isn't redrawn on every frame */
+}
+.slogan span:nth-child(1) { transform: translate(calc((-50cqw + 50% + 6cqw) * var(--f)), calc(-0.4em * var(--f))); }
+.slogan span:nth-child(3) { color: var(--accent); transform: translate(calc((50cqw - 50% - 6cqw) * var(--f)), calc(0.4em * var(--f))); }
+/* The movement, tied to the scroll position by the browser itself so it can't fall a beat behind the page and jolt.
+   Done after scrolling half a screen. --p above is only for browsers without this (initSlogan in js/main.js). */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .slogan, .slogan span:nth-child(1), .slogan span:nth-child(3) {
+      animation: ease-out both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 50svh;
+    }
+    /* the words hang back as the page moves, then pick up its speed gradually */
+    .slogan { animation-name: slogan-hang; animation-timing-function: cubic-bezier(0.33, 0.45, 0.67, 1); }
+    .slogan span:nth-child(1) { animation-name: slogan-from-left; }
+    .slogan span:nth-child(3) { animation-name: slogan-from-right; }
+  }
+}
+@keyframes slogan-hang { from { transform: translateY(0); } to { transform: translateY(25svh); } }
+@keyframes slogan-from-left { from { transform: translate(calc(-50cqw + 50% + 6cqw), -0.4em); } to { transform: translate(0, 0); } }
+@keyframes slogan-from-right { from { transform: translate(calc(50cqw - 50% - 6cqw), 0.4em); } to { transform: translate(0, 0); } }
+/* Portfolio / Pricing / Contact at the top of the first screen: always showing, unlike the header that drops in later */
+.hero-nav {
+  position: absolute;
+  z-index: 1;
+  top: 18px;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 32px;
+  padding: 0 12px;
+}
+/* plain text links; the padding only makes them easier to tap */
+.hero-nav a {
+  padding: 8px 6px;
+  color: #fff;
+  font-weight: 600;
+  font-size: 1rem;
+  text-decoration: none;
+  text-shadow: 0 0 8px var(--pal-onyx), 0 0 3px var(--pal-onyx);
+  transition: color 0.3s ease;
+}
+.hero-nav a:hover, .hero-nav a:focus-visible { color: var(--accent); }
+.hero-primary :focus-visible { outline-color: var(--brand-accent-light); }
+/* The star layer fades in toward the bottom and lines up with the same layer at the top of .hero, so the sky carries across the join */
+.hero-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("../images/hero-stars.png") left bottom / 1000px 625px repeat;
+  -webkit-mask-image: linear-gradient(180deg, transparent 60%, #000 90%);
+  mask-image: linear-gradient(180deg, transparent 60%, #000 90%);
+}
+
 /* Hero */
 .hero {
-  background: linear-gradient(135deg, var(--pal-onyx), var(--pal-onyx) 38%, var(--pal-indigo));
+  /* two bright stars, the star field, a fade from black at the top (no line under .hero-primary), then the colour */
+  background:
+    url("../images/hero-star.png") 6% 40% / 64px 64px no-repeat,
+    url("../images/hero-star.png") 94% 68% / 46px 46px no-repeat,
+    url("../images/hero-stars.png") left top / 1000px 625px repeat,
+    linear-gradient(180deg, var(--pal-onyx) 0, rgba(15,15,16,0.7) 160px, rgba(15,15,16,0) 420px),
+    linear-gradient(135deg, var(--pal-onyx), var(--pal-onyx) 38%, var(--pal-indigo));
   color: #fff;
   padding: 150px 20px 120px;
   min-height: 620px;
@@ -114,6 +221,13 @@ nav.main-nav a:hover { color: var(--brand-accent-light); }
   inset: 0;
   z-index: 0;
   opacity: 0.5;
+}
+/* a dark halo keeps stars from reading as punctuation in the words */
+.hero .eyebrow, .hero h1, .hero p.subhead, .hero-badges { text-shadow: 0 0 6px var(--pal-onyx), 0 0 14px rgba(15,15,16,0.85); }
+/* phones: smaller stars, and the two bright ones moved to the corners, clear of the text */
+@media (max-width: 719px) {
+  .hero-stage::after { background-size: 640px 400px; }
+  .hero { background-position: 5% 9%, 95% 97%, left top, 0 0, 0 0; background-size: 48px 48px, 36px 36px, 640px 400px, auto, auto; }
 }
 .hero .container { position: relative; z-index: 1; }
 .hero .eyebrow {
@@ -142,7 +256,6 @@ nav.main-nav a:hover { color: var(--brand-accent-light); }
   background: var(--brand-accent);
   color: var(--pal-onyx);
   padding: 18px 44px;
-  border-radius: 10px;
   text-decoration: none;
   font-weight: 700;
   font-size: 1.15rem;
@@ -161,7 +274,6 @@ nav.main-nav a:hover { color: var(--brand-accent-light); }
   background: transparent;
   color: #fff;
   padding: 16px 42px;
-  border-radius: 10px;
   text-decoration: none;
   font-weight: 700;
   font-size: 1.15rem;
@@ -819,7 +931,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 picture { display: contents; }
 
 /* Header call-to-action + tighter nav on mid-size screens */
-nav.main-nav a.nav-cta { border: 2px solid var(--brand-accent-light); color: var(--brand-accent-light); padding: 6px 14px; border-radius: 6px; font-weight: 700; white-space: nowrap; }
+nav.main-nav a.nav-cta { border: 2px solid var(--brand-accent-light); color: var(--brand-accent-light); padding: 6px 14px; font-weight: 700; white-space: nowrap; }
 nav.main-nav a.nav-cta:hover { background: var(--brand-accent-light); color: var(--brand-dark); }
 
 /* Pricing */
@@ -988,4 +1100,11 @@ nav.main-nav a.nav-cta:hover { background: rgba(222, 214, 255, 0.16); color: #ff
 .notepad .contact-form > .pad-date, .notepad .contact-form > .form-wide, .notepad .contact-form > button { grid-column: 1 / -1; }
 @media (max-width: 719px) {
   .notepad .contact-form { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Call-to-action buttons: pill shape with Apple-style continuous corners, so the flat edge eases into the curve.
+   1350 / 1000 makes each corner 1.35 times as long as it is tall; corner-shape (newer browsers) smooths the join further. */
+.call-btn, .btn-primary, .btn-secondary, nav.main-nav a.nav-cta {
+  border-radius: 1350px / 1000px;
+  corner-shape: superellipse(1.2);
 }

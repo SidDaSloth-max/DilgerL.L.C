@@ -25,11 +25,32 @@ if (navToggle && mainNav) {
   });
 }
 
-// The header stays hidden at the top of the page and fades in once the visitor scrolls
+// Homepage slogan: the three words sit on a diagonal and slide into a stack as the page scrolls.
+// main.css does this with a scroll-driven animation, which the browser keeps in the same frame as the scrolling.
+// This is only the stand-in for browsers without that: it sets --p (0 to 1, how far together the words are).
+function initSlogan() {
+  var hero = document.querySelector('.hero-primary');
+  if (!hero || !hero.querySelector('.slogan') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (window.CSS && window.CSS.supports('animation-timeline: scroll()')) return;
+  function update() {
+    var run = hero.offsetHeight * 0.25;   // together sooner than in main.css, as the words don't hang back here
+    var p = run ? Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / run)) : 0;
+    hero.style.setProperty('--p', (p * (2 - p)).toFixed(4));
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+}
+initSlogan();
+
+// The header stays hidden at the top of the page and fades in once the visitor scrolls.
+// On the homepage it waits until the top of the screen passes the top of the second hero; other pages show it after 80px.
 var siteHeader = document.querySelector('.site-header');
+var primaryHero = document.querySelector('.hero-primary');
 function updateHeaderVisibility() {
   if (!siteHeader) return;
-  if (window.scrollY > 80) {
+  var pastStart = primaryHero ? primaryHero.getBoundingClientRect().bottom <= 1 : window.scrollY > 80;
+  if (pastStart) {
     siteHeader.classList.add('visible');
   } else {
     siteHeader.classList.remove('visible');
@@ -40,6 +61,7 @@ function updateHeaderVisibility() {
   }
 }
 window.addEventListener('scroll', updateHeaderVisibility, { passive: true });
+window.addEventListener('resize', updateHeaderVisibility);
 updateHeaderVisibility();
 
 var yearEl = document.getElementById('year');

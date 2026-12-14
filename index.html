@@ -58,7 +58,12 @@
   "serviceType": ["Search Engine Optimization", "Website Design", "Rank and Rent Lead Generation", "Google Business Profile Management"]
 }
 </script>
-<link rel="stylesheet" href="css/main.css?v=20261206r">
+<link rel="preload" as="image" href="images/hero-galaxy.jpg" fetchpriority="high">
+<!-- Saira Black, used by the slogan -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@900&display=swap">
+<link rel="stylesheet" href="css/main.css?v=20261213h">
 <noscript><style>header.site-header{opacity:1;transform:none;pointer-events:auto}</style></noscript>
 </head>
 <body>
@@ -67,7 +72,7 @@
 <header class="site-header">
   <div class="header-inner">
     <a href="/" class="brand">
-      <img class="brand-logo" src="images/logo-icon.png" alt="" width="42" height="42">
+      <img class="brand-logo" src="images/logo-mark.png" alt="" width="36" height="36">
       Dilger <span>L.L.C.</span>
     </a>
     <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-controls="mainNav" aria-expanded="false">&#9776;</button>
@@ -84,6 +89,19 @@
 </header>
 
 <main id="top">
+
+  <!-- Primary hero: background picture (images/hero-galaxy.jpg, set in main.css), three links that are always showing,
+       and the slogan, which slides from a diagonal into a stack as the visitor scrolls (the movement is in main.css) -->
+  <section class="hero-primary">
+    <div class="hero-stage">
+      <nav class="hero-nav" aria-label="Quick links">
+        <a href="portfolio.html">Portfolio</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <p class="slogan"><span>Searched.</span> <span>Found.</span> <span>Called.</span></p>
+    </div>
+  </section>
 
   <!-- Hero -->
   <section class="hero">
@@ -505,7 +523,7 @@
   </div>
 </footer>
 
-<script src="js/main.js?v=20261206r" defer></script>
+<script src="js/main.js?v=20261213h" defer></script>
 <script defer src="/track.js" data-site="dilger-llc"></script>
 </body>
 </html>
