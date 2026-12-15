@@ -2,6 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<!-- Cookie choices: analytics stays off until a visitor accepts (initCookies in js/main.js). This has to run before Google Tag Manager and Analytics. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+(function () {
+  var choice = null;
+  try { choice = localStorage.getItem('dilger_cookie_choice'); } catch (e) {}
+  gtag('consent', 'default', {
+    analytics_storage: choice === 'accepted' ? 'granted' : 'denied',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied'
+  });
+})();
+</script>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -70,7 +85,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@900&display=swap">
-<link rel="stylesheet" href="css/main.css?v=20261213k">
+<link rel="stylesheet" href="css/main.css?v=20261215a">
 <noscript><style>header.site-header{opacity:1;transform:none;pointer-events:auto}</style></noscript>
 </head>
 <body>
@@ -93,7 +108,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <a href="portfolio.html">Portfolio</a>
       <a href="about.html">About</a>
       <a href="contact.html">Contact</a>
-      <a href="#contact" class="nav-cta" onclick="trackCta('header_audit_button')">Free SEO Audit</a>
+      <a href="start-building.html" class="nav-cta" onclick="trackCta('header_start_building')">Start Building</a>
       <a href="tel:+13603630584" class="call-btn" onclick="trackCall('header_phone_button')">Call (360) 363-0584</a>
     </nav>
   </div>
@@ -132,7 +147,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <p class="subhead">Dilger L.L.C. is a Bothell, WA company that builds fast, search-optimized websites and runs rank-and-rent lead generation for local small businesses &mdash; built the way Google actually ranks sites today, not with outdated tricks.</p>
       <div class="hero-ctas">
         <a href="tel:+13603630584" class="btn-primary" onclick="trackCall('hero_phone_button')">Call (360) 363-0584</a>
-        <a href="#contact" class="btn-secondary">Get a Free SEO Audit</a>
+        <a href="start-building.html" class="btn-secondary" onclick="trackCta('hero_start_building')">Start Building</a>
       </div>
       <div class="hero-badges">
         <span>&#128205; Based in Bothell, WA</span>
@@ -281,66 +296,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </section>
 
-  <!-- Contact Form -->
-  <section class="contact-form-section" id="contact">
+  <!-- Start Building: the quote request lives on its own page (start-building.html) -->
+  <section class="start-band" id="contact">
     <div class="container">
-      <h2 class="section-title">Get a Free SEO Audit</h2>
-      <p class="section-sub">Tell us about your business and current website (if you have one), and we'll get back to you within one business day.</p>
-      <div class="notepad">
-      <form class="contact-form" name="contact" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" id="contactFormEl">
-        <input type="hidden" name="form-name" value="contact">
-        <input type="hidden" name="source" value="homepage form">
-        <input type="hidden" name="subject" value="New website inquiry from dilgerllc.com (homepage form)">
-        <p class="hidden-field" aria-hidden="true">
-          <label>Don't fill this out if you're human: <input name="bot-field" tabindex="-1" autocomplete="off"></label>
-        </p>
-        <p class="pad-date">Date <span data-today></span></p>
-        <div class="form-group">
-          <label for="contact-name">Name <span class="req" aria-hidden="true">*</span></label>
-          <input type="text" id="contact-name" name="name" autocomplete="name" required>
-        </div>
-        <div class="form-group">
-          <label for="contact-business">Business Name</label>
-          <input type="text" id="contact-business" name="business" autocomplete="organization">
-        </div>
-        <div class="form-group">
-          <label for="contact-email">Email <span class="req" aria-hidden="true">*</span></label>
-          <input type="email" id="contact-email" name="email" autocomplete="email" required>
-        </div>
-        <div class="form-group">
-          <label for="contact-phone">Phone <span class="req" aria-hidden="true">*</span></label>
-          <input type="tel" id="contact-phone" name="phone" autocomplete="tel" required pattern="\D*(\d\D*){10,15}" title="Enter your phone number with area code (at least 10 digits)">
-        </div>
-        <div class="form-group">
-          <label for="contact-website">Current Website (if any)</label>
-          <input type="text" id="contact-website" name="website" placeholder="e.g. yourbusiness.com" autocomplete="url">
-        </div>
-        <div class="form-group">
-          <label for="contact-interest">What are you interested in?</label>
-          <select id="contact-interest" name="interest">
-            <option>SEO Services</option>
-            <option>Website Design</option>
-            <option>Website Management</option>
-            <option>Social Media Marketing</option>
-            <option>Rank &amp; Rent Lead Generation</option>
-            <option>Google Business Profile Management</option>
-            <option>Not sure yet</option>
-          </select>
-        </div>
-        <div class="form-group form-wide">
-          <label for="contact-message">Notes</label>
-          <textarea id="contact-message" name="message" rows="5"></textarea>
-        </div>
-        <div class="form-group form-wide">
-          <label style="display:flex; gap:8px; align-items:flex-start; font-weight:normal; font-size:14px;">
-            <input type="checkbox" name="sms_consent" value="yes" style="width:auto; margin-top:4px;">
-            <span>I agree to receive text messages from Dilger LLC about my inquiry, appointments, and project updates. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. See our <a href="/privacy.html">Privacy Policy</a> and <a href="/terms.html">Terms</a>.</span>
-          </label>
-        </div>
-        <button type="submit" class="btn-primary">Send Message</button>
-      </form>
-      </div>
-      <p class="form-status" id="contactFormStatus" role="status" aria-live="polite"></p>
+      <h2 class="section-title">Ready to Start Building?</h2>
+      <p class="section-sub">Answer a few quick questions about your business and what you need, and we'll put together a personalized quote.</p>
+      <a href="start-building.html" class="btn-primary" onclick="trackCta('home_start_building')">Start Building</a>
     </div>
   </section>
 
@@ -529,12 +490,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
 
     <div class="footer-bottom">
-      &copy; <span id="year">2026</span> Dilger L.L.C. All rights reserved.
+      &copy; <span id="year">2026</span> Dilger L.L.C. All rights reserved. &middot; <button type="button" class="cookie-link" data-cookie-settings>Cookie Settings</button>
     </div>
   </div>
 </footer>
 
-<script src="js/main.js?v=20261213k" defer></script>
-<script defer src="/track.js" data-site="dilger-llc"></script>
+<script src="js/main.js?v=20261215a" defer></script>
 </body>
 </html>

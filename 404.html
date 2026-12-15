@@ -2,6 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<!-- Cookie choices: analytics stays off until a visitor accepts (initCookies in js/main.js). This has to run before Google Tag Manager and Analytics. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+(function () {
+  var choice = null;
+  try { choice = localStorage.getItem('dilger_cookie_choice'); } catch (e) {}
+  gtag('consent', 'default', {
+    analytics_storage: choice === 'accepted' ? 'granted' : 'denied',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied'
+  });
+})();
+</script>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -28,7 +43,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96">
 <link rel="icon" href="/favicon-192x192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/css/main.css?v=20261213k">
+<link rel="stylesheet" href="/css/main.css?v=20261215a">
 <noscript><style>header.site-header{opacity:1;transform:none;pointer-events:auto}</style></noscript>
 </head>
 <body>
@@ -51,7 +66,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <a href="/portfolio.html">Portfolio</a>
       <a href="/about.html">About</a>
       <a href="/contact.html">Contact</a>
-      <a href="/contact.html#contact-form" class="nav-cta" onclick="trackCta('header_audit_button')">Free SEO Audit</a>
+      <a href="/start-building.html" class="nav-cta" onclick="trackCta('header_start_building')">Start Building</a>
       <a href="tel:+13603630584" class="call-btn" onclick="trackCall('header_phone_button')">Call (360) 363-0584</a>
     </nav>
   </div>
@@ -116,12 +131,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
 
     <div class="footer-bottom">
-      &copy; <span id="year">2026</span> Dilger L.L.C. All rights reserved.
+      &copy; <span id="year">2026</span> Dilger L.L.C. All rights reserved. &middot; <button type="button" class="cookie-link" data-cookie-settings>Cookie Settings</button>
     </div>
   </div>
 </footer>
 
-<script src="/js/main.js?v=20261213k" defer></script>
-<script defer src="/track.js" data-site="dilger-llc"></script>
+<script src="/js/main.js?v=20261215a" defer></script>
 </body>
 </html>

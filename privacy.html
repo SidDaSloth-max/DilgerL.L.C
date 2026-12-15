@@ -2,6 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<!-- Cookie choices: analytics stays off until a visitor accepts (initCookies in js/main.js). This has to run before Google Tag Manager and Analytics. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+(function () {
+  var choice = null;
+  try { choice = localStorage.getItem('dilger_cookie_choice'); } catch (e) {}
+  gtag('consent', 'default', {
+    analytics_storage: choice === 'accepted' ? 'granted' : 'denied',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied'
+  });
+})();
+</script>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -55,7 +70,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   ]
 }
 </script>
-<link rel="stylesheet" href="css/main.css?v=20261213k">
+<link rel="stylesheet" href="css/main.css?v=20261215a">
 <noscript><style>header.site-header{opacity:1;transform:none;pointer-events:auto}</style></noscript>
 </head>
 <body>
@@ -78,7 +93,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <a href="portfolio.html">Portfolio</a>
       <a href="about.html">About</a>
       <a href="contact.html">Contact</a>
-      <a href="contact.html#contact-form" class="nav-cta" onclick="trackCta('header_audit_button')">Free SEO Audit</a>
+      <a href="start-building.html" class="nav-cta" onclick="trackCta('header_start_building')">Start Building</a>
       <a href="tel:+13603630584" class="call-btn" onclick="trackCall('header_phone_button')">Call (360) 363-0584</a>
     </nav>
   </div>
@@ -103,6 +118,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <li><strong>Information you give us:</strong> your name, business name, email address, phone number, and any details you include when you fill out a form, call, text, or email us.</li>
         <li><strong>Information collected automatically:</strong> basic technical data such as browser type, device type, pages visited, and approximate location, collected through standard website analytics and server logs.</li>
       </ul>
+
+      <h2 id="cookies">Cookies and analytics</h2>
+      <p>When you first visit, a banner lets you accept or reject analytics, or customize your choice. You can change it any time with the <strong>Cookie Settings</strong> link at the bottom of every page.</p>
+      <ul>
+        <li><strong>Essential:</strong> your cookie choice is saved in your browser's local storage so we don't ask again on every page. The site needs this to work.</li>
+        <li><strong>Analytics (only if you accept):</strong> Google Analytics, loaded through Google Tag Manager, uses cookies to tell visits apart and show us which pages are viewed and how people find us. Our own visit and lead counter stores a random ID in your browser's local storage and counts page views, clicks on call and contact buttons, and form submissions. It does not record what you type into a form.</li>
+      </ul>
+      <p>We do not use advertising cookies. If you reject analytics, Google Analytics is told not to use cookies and our own counter is not loaded; Google may still receive limited signals that do not identify you, such as the page that was viewed. Rejecting analytics does not affect your ability to use the site or send us a request.</p>
 
       <h2>How we use your information</h2>
       <ul>
@@ -179,12 +202,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
 
     <div class="footer-bottom">
-      &copy; <span id="year">2026</span> Dilger L.L.C. All rights reserved.
+      &copy; <span id="year">2026</span> Dilger L.L.C. All rights reserved. &middot; <button type="button" class="cookie-link" data-cookie-settings>Cookie Settings</button>
     </div>
   </div>
 </footer>
 
-<script src="js/main.js?v=20261213k" defer></script>
-<script defer src="/track.js" data-site="dilger-llc"></script>
+<script src="js/main.js?v=20261215a" defer></script>
 </body>
 </html>

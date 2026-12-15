@@ -49,7 +49,7 @@ var siteHeader = document.querySelector('.site-header');
 var primaryHero = document.querySelector('.hero-primary');
 function updateHeaderVisibility() {
   if (!siteHeader) return;
-  var pastStart = primaryHero ? primaryHero.getBoundingClientRect().bottom <= 1 : window.scrollY > 80;
+  var pastStart = primaryHero ? primaryHero.getBoundingClientRect().bottom <= 1 : (document.body.hasAttribute('data-header') || window.scrollY > 80);
   if (pastStart) {
     siteHeader.classList.add('visible');
   } else {
@@ -93,61 +93,114 @@ function trackOutbound(label) {
   }
 }
 
-// The sent page flips up over the spiral binding like a notepad page, leaving a clean form underneath
-function flipToCleanPage(form) {
-  var pad = form.parentNode;
-  if (!pad.classList.contains('notepad') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    form.reset();
-    return;
+// Start Building page: a five-step quote request, sent to Netlify Forms as the form "start-building".
+// Without JavaScript the five steps simply show one after another and the form posts normally.
+function initStartBuilding() {
+  var form = document.getElementById('startForm');
+  if (!form) return;
+  var steps = Array.prototype.slice.call(form.querySelectorAll('.wizard-step'));
+  var dots = Array.prototype.slice.call(document.querySelectorAll('.wizard-steps li'));
+  var counts = [document.getElementById('wizardCount'), document.getElementById('wizardBarCount')];
+  var backBtn = document.getElementById('wizardBack');
+  var nextBtn = document.getElementById('wizardNext');
+  var sendBtn = document.getElementById('wizardSend');
+  var status = document.getElementById('wizardStatus');
+  var recap = document.getElementById('wizardRecap');
+  var done = document.getElementById('wizardDone');
+  var current = 0;
+
+  // The service cards only feed the "services_selected" field (one readable line in the notification email),
+  // so they are taken out of the submitted fields. Without JavaScript they would post as "services".
+  var serviceBoxes = Array.prototype.slice.call(form.querySelectorAll('input[name="services"]'));
+  serviceBoxes.forEach(function (box) { box.removeAttribute('name'); });
+
+  // Pricing page buttons link here with ?interest=<service name> to start with that card picked
+  var wanted = new URLSearchParams(window.location.search).get('interest');
+  if (wanted) serviceBoxes.forEach(function (box) { if (box.value === wanted) box.checked = true; });
+
+  function chosenServices() { return serviceBoxes.filter(function (box) { return box.checked; }); }
+  function answer(name) {
+    var picked = form.querySelector('input[name="' + name + '"]:checked');
+    return picked ? picked.value : '';
   }
 
-  // A picture of the filled-in page: same markup and values, but no ids or names and not clickable
-  var page = document.createElement('div');
-  page.className = form.className + ' flip-page';
-  page.setAttribute('aria-hidden', 'true');
-  page.setAttribute('inert', '');
-  Array.prototype.forEach.call(form.children, function (child) { page.appendChild(child.cloneNode(true)); });
-  var filled = form.querySelectorAll('input, select, textarea');
-  Array.prototype.forEach.call(page.querySelectorAll('input, select, textarea'), function (field, i) {
-    if (field.type === 'checkbox') field.checked = filled[i].checked;
-    else field.value = filled[i].value;
-    field.removeAttribute('id');
-    field.removeAttribute('name');
-  });
-  pad.appendChild(page);
-  form.reset();
+  // Steps 1, 2 and 4 need an answer before Next; step 3 is optional; step 5 uses the browser's own required-field checks
+  function ready(i) {
+    if (i === 0) return chosenServices().length > 0;
+    if (i === 1) return answer('starting_point') !== '';
+    if (i === 3) return answer('timeline') !== '';
+    return true;
+  }
 
-  function remove() { if (page.parentNode) page.parentNode.removeChild(page); }
-  page.addEventListener('animationend', function (e) { if (e.target === page && e.animationName === 'pageFlip') remove(); });
-  setTimeout(remove, 2000);
-}
+  function line(label, text) {
+    var li = document.createElement('li');
+    var strong = document.createElement('strong');
+    strong.textContent = label;
+    li.appendChild(strong);
+    li.appendChild(document.createTextNode(' ' + text));
+    return li;
+  }
 
-// Today's date in the corner of the notepad page
-function initPadDate() {
-  var today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-today]'), function (el) { el.textContent = today; });
-}
+  // "Your request" box above the contact fields: what they picked, with the prices that are listed on the pricing page
+  function buildRecap() {
+    var title = document.createElement('h3');
+    title.textContent = 'Your request';
+    var list = document.createElement('ul');
+    chosenServices().forEach(function (box) {
+      list.appendChild(line(box.value + ':', box.getAttribute('data-price') || box.getAttribute('data-note') || "we'll quote this for your business"));
+    });
+    var start = answer('starting_point');
+    var when = answer('timeline');
+    if (start) list.appendChild(line('Starting from:', start));
+    if (when) list.appendChild(line('Timeline:', when));
+    recap.textContent = '';
+    recap.appendChild(title);
+    recap.appendChild(list);
+  }
 
-// Netlify Forms AJAX submission
-function initContactForm() {
-  var form = document.getElementById('contactFormEl');
-  var status = document.getElementById('contactFormStatus');
-  if (!form || !status) return;
-
-  // Pricing page buttons link here with ?interest=<option text> to pre-select the matching service
-  var wanted = new URLSearchParams(window.location.search).get('interest');
-  var select = document.getElementById('contact-interest');
-  if (wanted && select) {
-    for (var i = 0; i < select.options.length; i++) {
-      if (select.options[i].text === wanted) { select.selectedIndex = i; break; }
+  function show(i, moved) {
+    current = i;
+    steps.forEach(function (step, n) { step.hidden = n !== i; });
+    dots.forEach(function (dot, n) {
+      dot.classList.toggle('is-current', n === i);
+      dot.classList.toggle('is-done', n < i);
+    });
+    counts.forEach(function (el) { if (el) el.textContent = 'Step ' + (i + 1) + ' of ' + steps.length; });
+    backBtn.hidden = i === 0;
+    nextBtn.hidden = i === steps.length - 1;
+    sendBtn.hidden = i !== steps.length - 1;
+    nextBtn.disabled = !ready(i);
+    status.textContent = '';
+    status.className = 'form-status';
+    if (i === steps.length - 1) buildRecap();
+    if (moved) {
+      var legend = steps[i].querySelector('legend');
+      legend.setAttribute('tabindex', '-1');
+      legend.focus({ preventScroll: true });
+      document.getElementById('wizardTop').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
 
+  function next() { if (current < steps.length - 1 && ready(current)) show(current + 1, true); }
+  nextBtn.addEventListener('click', next);
+  backBtn.addEventListener('click', function () { if (current > 0) show(current - 1, true); });
+  form.addEventListener('change', function () { nextBtn.disabled = !ready(current); });
+
+  // Enter moves to the next step instead of sending a half-finished form
+  form.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || current === steps.length - 1 || e.target.tagName !== 'INPUT') return;
+    e.preventDefault();
+    next();
+  });
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var submitBtn = form.querySelector('button[type="submit"]');
-    submitBtn.disabled = true;
-    setButtonText(submitBtn, 'Sending...');
+    for (var i = 0; i < steps.length - 1; i++) {
+      if (!ready(i)) { show(i, true); return; }
+    }
+    form.elements['services_selected'].value = chosenServices().map(function (box) { return box.value; }).join(', ');
+    sendBtn.disabled = true;
+    setButtonText(sendBtn, 'Sending...');
     status.textContent = '';
     status.className = 'form-status';
 
@@ -158,21 +211,133 @@ function initContactForm() {
     })
       .then(function (response) {
         if (!response.ok) throw new Error('Submission failed');
-        var sourceField = form.querySelector('input[name="source"]');
-        trackFormSubmit(sourceField ? sourceField.value : 'contact_form');
-        submitBtn.disabled = false;
-        setButtonText(submitBtn, 'Send Message');
-        flipToCleanPage(form);
-        status.textContent = "Thanks! Your message has been sent — we'll get back to you within one business day.";
-        status.className = 'form-status success';
+        trackFormSubmit('start building page');
+        form.hidden = true;
+        document.getElementById('wizardTop').hidden = true;
+        done.hidden = false;
+        done.focus({ preventScroll: true });
+        done.scrollIntoView({ behavior: 'smooth', block: 'start' });
       })
       .catch(function () {
-        status.textContent = 'Something went wrong sending your message. Please call us at (360) 363-0584 instead.';
+        status.textContent = 'Something went wrong sending your request. Please call us at (360) 363-0584 instead.';
         status.className = 'form-status error';
-        submitBtn.disabled = false;
-        setButtonText(submitBtn, 'Send Message');
+        sendBtn.disabled = false;
+        setButtonText(sendBtn, 'Get My Quote');
       });
   });
+
+  show(0, false);
+}
+
+// Cookie settings. The visitor's choice is kept in this browser (localStorage, not a cookie) as "accepted" or "rejected".
+// Until a visitor accepts, Google Analytics runs without its cookies (every page sets consent to "denied" before it loads)
+// and the visit and lead counter (/track.js, which keeps a random ID in localStorage) is not loaded at all.
+var COOKIE_KEY = 'dilger_cookie_choice';
+
+function savedCookieChoice() {
+  try { return localStorage.getItem(COOKIE_KEY); } catch (e) { return null; }
+}
+
+function loadVisitCounter() {
+  if (document.getElementById('visitCounter')) return;
+  var s = document.createElement('script');
+  s.id = 'visitCounter';
+  s.defer = true;
+  s.src = '/track.js';
+  s.setAttribute('data-site', 'dilger-llc');
+  document.head.appendChild(s);
+}
+
+// Removes what analytics stored earlier: the visit counter's ID and Google Analytics' _ga cookies
+function forgetAnalytics() {
+  try { localStorage.removeItem('dl_vid'); } catch (e) {}
+  var host = location.hostname;
+  var parts = host.split('.');
+  var scopes = ['', '; domain=' + host, '; domain=.' + host];
+  if (parts.length > 2) scopes.push('; domain=.' + parts.slice(-2).join('.'));
+  document.cookie.split(';').forEach(function (pair) {
+    var name = pair.split('=')[0].trim();
+    if (name.indexOf('_ga') !== 0) return;
+    scopes.forEach(function (scope) { document.cookie = name + '=; Max-Age=0; path=/' + scope; });
+  });
+}
+
+function applyCookieChoice(choice) {
+  var on = choice === 'accepted';
+  if (typeof gtag === 'function') gtag('consent', 'update', { analytics_storage: on ? 'granted' : 'denied' });
+  if (on) loadVisitCounter(); else forgetAnalytics();
+}
+
+function initCookies() {
+  var banner = document.createElement('section');
+  banner.className = 'cookie-banner';
+  banner.setAttribute('aria-label', 'Cookie settings');
+  banner.innerHTML =
+    '<div class="cookie-text"><strong>Cookie Settings</strong>' +
+    '<p>We use cookies and similar technologies to see how visitors use our site. Essential storage keeps the site working; analytics only runs if you accept. <a href="/privacy.html#cookies">Learn more</a></p></div>' +
+    '<div class="cookie-actions">' +
+    '<button type="button" class="cookie-btn is-ghost" data-cookie="customize">Customize</button>' +
+    '<button type="button" class="cookie-btn is-light" data-cookie="reject">Reject All</button>' +
+    '<button type="button" class="cookie-btn is-accent" data-cookie="accept">Accept All</button>' +
+    '</div>';
+
+  var dialog = document.createElement('dialog');
+  dialog.className = 'cookie-dialog';
+  dialog.setAttribute('aria-labelledby', 'cookieDialogTitle');
+  dialog.innerHTML =
+    '<div class="cookie-dialog-body">' +
+    '<h2 id="cookieDialogTitle">Cookie preferences</h2>' +
+    '<p class="cookie-intro">Choose which cookies and similar storage this site may use. You can change this any time with the Cookie Settings link at the bottom of every page.</p>' +
+    '<div class="cookie-row"><div><strong>Essential</strong><p>Keeps the site working and remembers your cookie choice.</p></div><span class="cookie-always">Always on</span></div>' +
+    '<div class="cookie-row"><div><strong id="cookieAnalyticsLabel">Analytics</strong><p>Google Analytics and our visit counter show us which pages get visited and how people find us. Off unless you turn it on.</p></div>' +
+    '<input type="checkbox" role="switch" class="cookie-switch" id="cookieAnalytics" aria-labelledby="cookieAnalyticsLabel"></div>' +
+    '<div class="cookie-dialog-actions">' +
+    '<button type="button" class="cookie-btn is-outline" data-cookie="save">Save Preferences</button>' +
+    '<button type="button" class="cookie-btn is-accent" data-cookie="accept">Accept All</button>' +
+    '</div></div>';
+
+  var toggle = dialog.querySelector('#cookieAnalytics');
+
+  function save(value) {
+    try { localStorage.setItem(COOKIE_KEY, value); } catch (e) {}
+    applyCookieChoice(value);
+    banner.hidden = true;
+    if (dialog.open) dialog.close();
+  }
+
+  function openDialog() {
+    toggle.checked = savedCookieChoice() === 'accepted';
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+  }
+
+  function onClick(e) {
+    var button = e.target.closest && e.target.closest('[data-cookie]');
+    if (!button) return;
+    var action = button.getAttribute('data-cookie');
+    if (action === 'accept') save('accepted');
+    else if (action === 'reject') save('rejected');
+    else if (action === 'save') save(toggle.checked ? 'accepted' : 'rejected');
+    else if (action === 'customize') openDialog();
+  }
+  banner.addEventListener('click', onClick);
+  dialog.addEventListener('click', function (e) {
+    if (e.target === dialog) dialog.close();   // a click on the dimmed area behind the window
+    else onClick(e);
+  });
+
+  // The "Cookie Settings" link in every footer
+  Array.prototype.forEach.call(document.querySelectorAll('[data-cookie-settings]'), function (link) {
+    link.addEventListener('click', openDialog);
+  });
+
+  var choice = savedCookieChoice();
+  banner.hidden = choice !== null;
+  document.body.appendChild(banner);
+  document.body.appendChild(dialog);
+
+  // The pages already set Google's consent before it loads; this covers the visit counter and anything stored earlier
+  if (choice === 'accepted') loadVisitCounter(); else forgetAnalytics();
 }
 
 // Recent Work gallery: 3 cards in view (set by --per-view in the CSS) with a faded card on each side; next/previous loop endlessly.
@@ -483,8 +648,8 @@ function initPriceChecks() {
 function initAll() {
   initButtonGlare();
   initServiceStack();
-  initContactForm();
-  initPadDate();
+  initStartBuilding();
+  initCookies();
   initGallery();
   initShowcaseReveal();
   initPriceChecks();

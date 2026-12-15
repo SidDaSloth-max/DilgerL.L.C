@@ -2,6 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<!-- Cookie choices: analytics stays off until a visitor accepts (initCookies in js/main.js). This has to run before Google Tag Manager and Analytics. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+(function () {
+  var choice = null;
+  try { choice = localStorage.getItem('dilger_cookie_choice'); } catch (e) {}
+  gtag('consent', 'default', {
+    analytics_storage: choice === 'accepted' ? 'granted' : 'denied',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied'
+  });
+})();
+</script>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -56,7 +71,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   ]
 }
 </script>
-<link rel="stylesheet" href="css/main.css?v=20261213k">
+<link rel="stylesheet" href="css/main.css?v=20261215a">
 <noscript><style>header.site-header{opacity:1;transform:none;pointer-events:auto}</style></noscript>
 </head>
 <body>
@@ -79,7 +94,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <a href="portfolio.html">Portfolio</a>
       <a href="about.html">About</a>
       <a href="contact.html">Contact</a>
-      <a href="contact.html#contact-form" class="nav-cta" onclick="trackCta('header_audit_button')">Free SEO Audit</a>
+      <a href="start-building.html" class="nav-cta" onclick="trackCta('header_start_building')">Start Building</a>
       <a href="tel:+13603630584" class="call-btn" onclick="trackCall('header_phone_button')">Call (360) 363-0584</a>
     </nav>
   </div>
@@ -94,7 +109,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <p class="subhead">Clear prices for local small businesses: a one-time fee if you just need a website, or a simple monthly fee for website management and social media marketing.</p>
       <div class="hero-ctas">
         <a href="tel:+13603630584" class="btn-primary" onclick="trackCall('pricing_phone_button')">Call (360) 363-0584</a>
-        <a href="contact.html#contact-form" class="btn-secondary" onclick="trackCta('pricing_hero_quote')">Get a Quote</a>
+        <a href="start-building.html" class="btn-secondary" onclick="trackCta('pricing_hero_quote')">Get a Quote</a>
       </div>
     </div>
   </section>
@@ -116,7 +131,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <li>Click-to-call buttons and contact forms with conversion tracking</li>
             <li>Service pages, plus location pages where relevant</li>
           </ul>
-          <a class="btn-primary" href="contact.html?interest=Website%20Design#contact-form" onclick="trackCta('pricing_website_only')">Get Started</a>
+          <a class="btn-primary" href="start-building.html?interest=Website%20Design" onclick="trackCta('pricing_website_only')">Get Started</a>
         </div>
         <div class="price-card">
           <span class="price-label">Monthly</span>
@@ -131,7 +146,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <li>Google Tag Manager set up to manage your tracking tags</li>
             <li class="is-highlight"><strong>AI receptionist included</strong><span>If you can't answer, the AI picks up, takes a message and emails it to you.</span></li>
           </ul>
-          <a class="btn-primary" href="contact.html?interest=Website%20Management#contact-form" onclick="trackCta('pricing_website_management')">Get Started</a>
+          <a class="btn-primary" href="start-building.html?interest=Website%20Management" onclick="trackCta('pricing_website_management')">Get Started</a>
         </div>
         <div class="price-card">
           <span class="price-label">Monthly</span>
@@ -145,7 +160,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <li class="is-highlight"><strong>Meta ads included</strong><span>Facebook and Instagram ads set up and managed for you.</span></li>
             <li class="is-highlight"><strong>Instagram verification <span class="badge-keep">badge <img class="verified-badge" src="images/verified-badge.png" alt="" width="18" height="18" loading="lazy"></span></strong><span>We help you get the blue check through Meta Verified, and we pay the monthly fee. Requires Meta's approval.</span></li>
           </ul>
-          <a class="btn-primary" href="contact.html?interest=Social%20Media%20Marketing#contact-form" onclick="trackCta('pricing_social_media')">Get Started</a>
+          <a class="btn-primary" href="start-building.html?interest=Social%20Media%20Marketing" onclick="trackCta('pricing_social_media')">Get Started</a>
         </div>
       </div>
     </div>
@@ -157,7 +172,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <p>If you just need a website, the $1,800 option is the simple choice: you pay once. If you'd rather have us keep your website running, website management is $500 per month, and social media marketing is $500 per month. Call <a href="tel:+13603630584" onclick="trackCall('pricing_body_phone')">(360) 363-0584</a> or send us a message and we'll help you decide.</p>
 
       <h3>Looking for SEO, Google Business Profile, or Rank &amp; Rent?</h3>
-      <p>Pricing for those services isn't listed here. Read about our <a href="seo-services.html">SEO services</a>, <a href="google-business-profile.html">Google Business Profile</a> optimization, and <a href="rank-and-rent.html">rank and rent lead generation</a>, then <a href="contact.html#contact-form">contact us</a> for details. You can also look at our <a href="website-design.html">website design</a> process and our <a href="portfolio.html">recent work</a>.</p>
+      <p>Pricing for those services isn't listed here. Read about our <a href="seo-services.html">SEO services</a>, <a href="google-business-profile.html">Google Business Profile</a> optimization, and <a href="rank-and-rent.html">rank and rent lead generation</a>, then <a href="start-building.html">contact us</a> for details. You can also look at our <a href="website-design.html">website design</a> process and our <a href="portfolio.html">recent work</a>.</p>
     </div>
   </section>
 
@@ -201,12 +216,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
 
     <div class="footer-bottom">
-      &copy; <span id="year">2026</span> Dilger L.L.C. All rights reserved.
+      &copy; <span id="year">2026</span> Dilger L.L.C. All rights reserved. &middot; <button type="button" class="cookie-link" data-cookie-settings>Cookie Settings</button>
     </div>
   </div>
 </footer>
 
-<script src="js/main.js?v=20261213k" defer></script>
-<script defer src="/track.js" data-site="dilger-llc"></script>
+<script src="js/main.js?v=20261215a" defer></script>
 </body>
 </html>
