@@ -81,11 +81,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 }
 </script>
 <link rel="preload" as="image" href="images/hero-galaxy.jpg" fetchpriority="high">
-<!-- Saira Black, used by the slogan -->
+<!-- Christmas special: the "holiday" class shows the lights, the greeting and the sale prices until New Year's (Pacific time) -->
+<script>if (Date.now() < Date.parse('2027-01-01T00:00:00-08:00')) document.documentElement.classList.add('holiday');</script>
+<!-- Saira Black, used by the slogan; Great Vibes, used by the Christmas greeting -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@900&display=swap">
-<link rel="stylesheet" href="css/main.css?v=20261215a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Saira:wght@900&display=swap">
+<link rel="stylesheet" href="css/main.css?v=20261216d">
 <noscript><style>header.site-header{opacity:1;transform:none;pointer-events:auto}</style></noscript>
 </head>
 <body>
@@ -125,7 +127,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <a href="pricing.html">Pricing</a>
         <a href="contact.html">Contact</a>
       </nav>
-      <p class="slogan"><span>Searched.</span> <span>Found.</span> <span>Called.</span></p>
+      <a class="hero-offer holiday-only" href="pricing.html" onclick="trackCta('hero_christmas_special')"><strong>Christmas special:</strong> 20% off for the first 5 clients. Ends New Year's.</a>
+      <p class="slogan"><span>Searched.</span> <span>Found.</span> <span>Called.</span> <span class="holiday-greeting holiday-only">Merry Christmas</span></p>
     </div>
   </section>
 
@@ -377,11 +380,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="container">
       <h2 class="section-title">Simple Pricing</h2>
       <p class="section-sub">Straightforward prices for local small businesses: pay once for a website, or add a monthly service.</p>
+      <div class="deal-banner holiday-only">
+        <strong>Christmas special: 20% off everything</strong>
+        <span>For the first 5 clients. Ends New Year's.</span>
+        <small>Sign up by December 31, 2026. On monthly plans the 20% comes off the first month.</small>
+      </div>
       <div class="pricing-grid">
         <div class="price-card">
           <span class="price-label">One-time</span>
           <h3>Website Only</h3>
-          <div class="price-amount">$1,800</div>
+          <div class="price-amount"><span class="regular-only">$1,800</span><span class="holiday-only"><s class="price-was">$1,800</s> $1,440</span></div>
           <p>A custom, mobile-first website for your business.</p>
           <ul class="price-features">
             <li>Custom design matched to your business, not a generic template</li>
@@ -394,7 +402,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="price-card">
           <span class="price-label">Monthly</span>
           <h3>Website Management</h3>
-          <div class="price-amount">$500<small> / month</small></div>
+          <div class="price-amount"><span class="regular-only">$500<small> / month</small></span><span class="holiday-only"><s class="price-was">$500</s> $400<small> first month</small></span></div>
+          <span class="price-then holiday-only">then $500 / month</span>
           <p>We host and manage your website.</p>
           <ul class="price-features">
             <li>Fast, secure (HTTPS) hosting handled for you</li>
@@ -408,7 +417,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="price-card">
           <span class="price-label">Monthly</span>
           <h3>Social Media Marketing</h3>
-          <div class="price-amount">$500<small> / month</small></div>
+          <div class="price-amount"><span class="regular-only">$500<small> / month</small></span><span class="holiday-only"><s class="price-was">$500</s> $400<small> first month</small></span></div>
+          <span class="price-then holiday-only">then $500 / month</span>
           <p>Ongoing social media marketing for your business.</p>
           <ul class="price-features">
             <li>Facebook and Instagram posts written and published for you</li>
@@ -495,6 +505,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </footer>
 
-<script src="js/main.js?v=20261215a" defer></script>
+<script src="js/main.js?v=20261216d" defer></script>
 </body>
 </html>

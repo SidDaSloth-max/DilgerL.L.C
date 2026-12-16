@@ -902,27 +902,46 @@ footer.site-footer {
 @media (max-width: 880px) {
   nav.main-nav {
     position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
+    top: calc(100% + 8px);
+    right: 10px;
+    width: min(300px, calc(100% - 20px));
     /* the same glass as the header bar, a little darker as it covers the page */
     background:
       linear-gradient(105deg, rgba(255,255,255,0) 18%, rgba(255,255,255,0.1) 36%, rgba(255,255,255,0.02) 50%, rgba(255,255,255,0.06) 72%, rgba(255,255,255,0) 88%),
-      rgba(15,15,16,0.6);
+      rgba(15,15,16,0.72);
     -webkit-backdrop-filter: blur(20px) saturate(180%) brightness(0.65);
     backdrop-filter: blur(20px) saturate(180%) brightness(0.65);
-    border-bottom: 1px solid rgba(255,255,255,0.22);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 20px;
+    box-shadow: 0 18px 44px rgba(0,0,0,0.45);
     flex-direction: column;
-    padding: 16px 20px;
-    gap: 14px;
+    align-items: stretch;
+    text-align: center;
+    padding: 16px;
+    gap: 8px;
     display: flex;
-    /* closed: invisible and out of the tab order; visibility waits for the fade to finish */
+    /* closed: shrunk into the hamburger button (setMenu in main.js measures where it is); visibility waits for that to finish */
     opacity: 0;
     visibility: hidden;
-    transform: translateY(-12px);
-    transition: opacity 0.55s ease, transform 0.55s ease, visibility 0s linear 0.55s;
+    transform-origin: var(--origin-x, calc(100% - 24px)) var(--origin-y, -34px);
+    transform: scale(0.08);
+    transition: transform 0.3s cubic-bezier(0.55, 0, 0.7, 0.4), opacity 0.22s ease 0.08s, visibility 0s linear 0.3s;
   }
-  nav.main-nav.open { opacity: 1; visibility: visible; transform: none; transition: opacity 0.55s ease, transform 0.55s ease; }
+  nav.main-nav.open { opacity: 1; visibility: visible; transform: none; transition: transform 0.46s cubic-bezier(0.22, 1.2, 0.36, 1), opacity 0.18s ease; }
+  nav.main-nav a { padding: 8px 12px; }
+  /* the links follow the card in, one after another */
+  nav.main-nav > a { opacity: 0; translate: 0 -8px; transition: opacity 0.12s ease, translate 0.12s ease; }
+  nav.main-nav.open > a { opacity: 1; translate: none; transition: opacity 0.3s ease, translate 0.3s ease; }
+  nav.main-nav.open > a:nth-of-type(1) { transition-delay: 0.08s; }
+  nav.main-nav.open > a:nth-of-type(2) { transition-delay: 0.12s; }
+  nav.main-nav.open > a:nth-of-type(3) { transition-delay: 0.16s; }
+  nav.main-nav.open > a:nth-of-type(4) { transition-delay: 0.2s; }
+  nav.main-nav.open > a:nth-of-type(5) { transition-delay: 0.24s; }
+  nav.main-nav.open > a:nth-of-type(6) { transition-delay: 0.28s; }
+  nav.main-nav.open > a:nth-of-type(7) { transition-delay: 0.32s; }
+  nav.main-nav a.nav-cta { padding: 9px 14px; }
+  nav.main-nav .call-btn { padding: 10px 18px; }
+  nav.main-nav .nav-track, nav.main-nav .nav-pill { display: none; }
   .nav-toggle { display: block; }
 }
 
@@ -1288,3 +1307,69 @@ nav.main-nav a.nav-cta:hover { background: rgba(222, 214, 255, 0.16); color: #ff
   .cookie-banner { left: 10px; right: 10px; bottom: 10px; flex-direction: column; align-items: stretch; gap: 14px; padding: 16px; }
   .cookie-actions .cookie-btn { flex: 1 1 auto; }
 }
+
+/* ---- Christmas special, until New Year's: a script in the <head> adds the "holiday" class ---- */
+html:not(.holiday) .holiday-only { display: none !important; }
+html.holiday .regular-only { display: none !important; }
+
+/* Lights wound around the slogan's letters (initHolidayLights in main.js) */
+.slogan > span { position: relative; isolation: isolate; }  /* keeps the strands behind the letters inside their word */
+.slogan .lights-back { z-index: -1; }
+.slogan .lights-front { z-index: 1; }
+/* a shadow on the text would dim the bulbs behind it, so while the lights are up a soft backdrop darkens the sky instead */
+html.holiday .slogan > span:not(.holiday-greeting) { text-shadow: none; }
+html.holiday .slogan > span:not(.holiday-greeting)::before { content: ""; position: absolute; inset: -0.2em -0.4em; z-index: -2; background: radial-gradient(closest-side, rgba(15,15,16,0.62), rgba(15,15,16,0.38) 55%, rgba(15,15,16,0)); }
+.slogan .lights { position: absolute; overflow: visible; pointer-events: none; }
+.slogan .lights-a, .slogan .lights-b, .slogan .lights-c { will-change: opacity; animation: twinkle 2.4s ease-in-out infinite; }
+.slogan .lights-b { animation-delay: -1.6s; }
+.slogan .lights-c { animation-delay: -0.8s; }
+@keyframes twinkle { 0%, 55%, 100% { opacity: 1; } 75% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .slogan .lights { animation: none !important; } }
+
+/* "Merry Christmas" under the slogan; a slightly smaller slogan leaves room for it on short screens */
+html.holiday .slogan { font-size: clamp(3.25rem, min(9vw, 12vh), 7rem); }
+.slogan .holiday-greeting { margin-top: 0.62em; font-family: "Great Vibes", "Segoe Script", cursive; font-size: 0.72em; font-weight: 400; line-height: 1.25; letter-spacing: 0; text-transform: none; color: #ffd76a; }
+
+.hero-offer { position: absolute; z-index: 2; top: 68px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 7px 18px; border: 1px solid rgba(255, 215, 106, 0.75); border-radius: 999px; background: rgba(15, 15, 16, 0.72); color: #fff; font-size: 0.9rem; line-height: 1.4; text-align: center; text-decoration: none; }
+.hero-offer strong { color: #ffd76a; }
+.hero-offer:hover { border-color: #ffd76a; background: rgba(15, 15, 16, 0.9); }
+
+.deal-banner { max-width: 640px; margin: 0 auto 28px; padding: 16px 20px; border: 2px dashed rgba(255, 255, 255, 0.55); border-radius: 14px; background: #a8122a; color: #fff; text-align: center; box-shadow: 0 8px 24px rgba(168, 18, 42, 0.28); }
+.deal-banner strong { display: block; font-size: 1.25rem; line-height: 1.3; }
+.deal-banner span { display: block; margin-top: 2px; font-weight: 600; }
+.deal-banner small { display: block; margin-top: 6px; font-size: 0.8rem; color: #ffe3e7; }
+.wizard-section .deal-banner { width: calc(100% - 40px); max-width: 560px; }
+.price-card .price-amount .price-was { margin-right: 4px; font-size: 1.3rem; font-weight: 600; color: var(--text-muted); }
+.price-card .price-then { margin-top: -2px; font-size: 0.88rem; color: var(--text-muted); }
+.choice-price s { margin-right: 2px; font-weight: 600; color: var(--text-muted); }
+
+/* ---- Gliding pill behind the nav links (initNavPills in main.js) ---- */
+.hero-nav { gap: 6px 8px; }
+.hero-nav a { padding: 7px 16px; border-radius: 999px; }
+.nav-track, .nav-pill { position: absolute; border-radius: 999px; pointer-events: none; }
+.nav-track { background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
+.nav-pill { background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); opacity: 0; }
+.nav-pill.is-shown { opacity: 1; }
+.has-pill > a:not(.nav-cta):not(.call-btn) { position: relative; z-index: 1; transition: color 0.2s ease, text-shadow 0.2s ease; }
+.hero-nav.has-pill a.is-under-pill { color: var(--pal-onyx); text-shadow: none; transition-delay: 0.08s; }
+@media (max-width: 880px) { nav.main-nav a.is-under-pill { background: rgba(255, 255, 255, 0.14); border-radius: 999px; } }
+@media (min-width: 881px) {
+  nav.main-nav { position: relative; gap: 2px; }
+  nav.main-nav.has-pill a.is-under-pill { color: var(--pal-onyx); text-shadow: none; transition-delay: 0.08s; }
+  nav.main-nav a:not(.nav-cta):not(.call-btn) { padding: 6px 12px; border-radius: 999px; }
+  nav.main-nav a.nav-cta { margin: 0 10px 0 14px; }
+}
+@media (min-width: 881px) and (max-width: 1080px) {
+  nav.main-nav { gap: 0; }
+  nav.main-nav a:not(.nav-cta):not(.call-btn) { padding: 5px 8px; }
+  nav.main-nav a.nav-cta { margin: 0 8px 0 10px; }
+}
+
+/* ---- Magnetic buttons (initMagneticButtons in main.js sets "translate"; this is the spring back) ---- */
+.btn-primary, .btn-secondary, .call-btn, .nav-cta, .hero-offer {
+  transition: translate 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+.btn-secondary { display: inline-block; }
+.glare-text { transition: translate 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.btn-primary.is-pulled, .btn-secondary.is-pulled, .call-btn.is-pulled, nav.main-nav a.nav-cta.is-pulled, .hero-offer.is-pulled,
+.is-pulled .glare-text { transition: translate 0.14s ease-out, transform 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease, color 0.3s ease, border-color 0.3s ease; }

@@ -71,7 +71,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   ]
 }
 </script>
-<link rel="stylesheet" href="css/main.css?v=20261215a">
+<!-- Christmas special: the "holiday" class shows the sale prices until New Year's (Pacific time) -->
+<script>if (Date.now() < Date.parse('2027-01-01T00:00:00-08:00')) document.documentElement.classList.add('holiday');</script>
+<link rel="stylesheet" href="css/main.css?v=20261216d">
 <noscript><style>header.site-header::before, .header-inner {opacity:1} header.site-header{transform:none;pointer-events:auto}</style></noscript>
 </head>
 <body data-header="always">
@@ -111,6 +113,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </section>
 
   <section class="wizard-section" id="start">
+      <div class="deal-banner holiday-only">
+        <strong>Christmas special: 20% off everything</strong>
+        <span>For the first 5 clients. Ends New Year's.</span>
+        <small>Sign up by December 31, 2026. On monthly plans the 20% comes off the first month.</small>
+      </div>
     <div class="wizard-top" id="wizardTop">
       <ol class="wizard-steps" aria-label="Progress">
         <li class="is-current">1</li>
@@ -127,6 +134,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <input type="hidden" name="source" value="start building page">
       <input type="hidden" name="subject" value="New quote request from dilgerllc.com (Start Building)">
       <input type="hidden" name="services_selected" value="">
+      <input type="hidden" name="offer" value="">
       <p class="hidden-field" aria-hidden="true">
         <label>Don't fill this out if you're human: <input name="bot-field" tabindex="-1" autocomplete="off"></label>
       </p>
@@ -139,28 +147,28 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <p class="wizard-hint">Select all that apply.</p>
           <div class="choice-grid">
             <label class="choice">
-              <input type="checkbox" name="services" value="Website Design" data-price="$1,800 one-time">
-              <span class="choice-body"><strong>Website Design</strong><span>A custom, mobile-first website built to rank on Google.</span><em class="choice-price">$1,800 one-time</em></span>
+              <input type="checkbox" name="services" value="Website Design" data-price="$1,800 one-time" data-deal="$1,440 one-time (Christmas special, regularly $1,800)">
+              <span class="choice-body"><strong>Website Design</strong><span>A custom, mobile-first website built to rank on Google.</span><em class="choice-price"><span class="regular-only">$1,800 one-time</span><span class="holiday-only"><s>$1,800</s> $1,440 one-time</span></em></span>
             </label>
             <label class="choice">
-              <input type="checkbox" name="services" value="Website Management" data-price="$500 per month">
-              <span class="choice-body"><strong>Website Management</strong><span>We host and manage your website, with ongoing updates and an AI receptionist included.</span><em class="choice-price">$500 / month</em></span>
+              <input type="checkbox" name="services" value="Website Management" data-price="$500 per month" data-deal="$400 the first month, then $500 per month (Christmas special)">
+              <span class="choice-body"><strong>Website Management</strong><span>We host and manage your website, with ongoing updates and an AI receptionist included.</span><em class="choice-price"><span class="regular-only">$500 / month</span><span class="holiday-only">$400 first month, then $500 / month</span></em></span>
             </label>
             <label class="choice">
-              <input type="checkbox" name="services" value="Social Media Marketing" data-price="$500 per month">
-              <span class="choice-body"><strong>Social Media Marketing</strong><span>Facebook and Instagram posts written and published for you, plus Meta ads.</span><em class="choice-price">$500 / month</em></span>
+              <input type="checkbox" name="services" value="Social Media Marketing" data-price="$500 per month" data-deal="$400 the first month, then $500 per month (Christmas special)">
+              <span class="choice-body"><strong>Social Media Marketing</strong><span>Facebook and Instagram posts written and published for you, plus Meta ads.</span><em class="choice-price"><span class="regular-only">$500 / month</span><span class="holiday-only">$400 first month, then $500 / month</span></em></span>
             </label>
             <label class="choice">
               <input type="checkbox" name="services" value="SEO Services">
-              <span class="choice-body"><strong>SEO Services</strong><span>On-page, technical, and local SEO to help you rank for the searches that bring in customers.</span><em class="choice-price is-quote">We'll quote this for your business</em></span>
+              <span class="choice-body"><strong>SEO Services</strong><span>On-page, technical, and local SEO to help you rank for the searches that bring in customers.</span><em class="choice-price is-quote"><span class="regular-only">We'll quote this for your business</span><span class="holiday-only">We'll quote this, with 20% off</span></em></span>
             </label>
             <label class="choice">
               <input type="checkbox" name="services" value="Google Business Profile">
-              <span class="choice-body"><strong>Google Business Profile</strong><span>Setup and optimization so your business shows up in the local map pack.</span><em class="choice-price is-quote">We'll quote this for your business</em></span>
+              <span class="choice-body"><strong>Google Business Profile</strong><span>Setup and optimization so your business shows up in the local map pack.</span><em class="choice-price is-quote"><span class="regular-only">We'll quote this for your business</span><span class="holiday-only">We'll quote this, with 20% off</span></em></span>
             </label>
             <label class="choice">
               <input type="checkbox" name="services" value="Rank &amp; Rent Lead Generation">
-              <span class="choice-body"><strong>Rank &amp; Rent Lead Gen</strong><span>A ranked local lead-generation website, with the calls it earns going exclusively to your business.</span><em class="choice-price is-quote">We'll quote this for your business</em></span>
+              <span class="choice-body"><strong>Rank &amp; Rent Lead Gen</strong><span>A ranked local lead-generation website, with the calls it earns going exclusively to your business.</span><em class="choice-price is-quote"><span class="regular-only">We'll quote this for your business</span><span class="holiday-only">We'll quote this, with 20% off</span></em></span>
             </label>
             <label class="choice">
               <input type="checkbox" name="services" value="Not sure yet" data-note="we'll help you decide">
@@ -345,6 +353,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </footer>
 
-<script src="js/main.js?v=20261215a" defer></script>
+<script src="js/main.js?v=20261216d" defer></script>
 </body>
 </html>
